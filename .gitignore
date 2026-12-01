@@ -1,0 +1,8 @@
+# Internal planning notes, not for the public repo
+tasks/
+
+.env
+.env.*
+!.env.example
+node_modules/
+.DS_Store
