@@ -1,0 +1,120 @@
+@import 'tailwindcss';
+
+@theme {
+	--color-ink-950: #06080e;
+	--color-ink-900: #0b101b;
+	--color-ink-800: #131a29;
+	--color-ink-700: #1e2739;
+	--color-ink-600: #2c3750;
+
+	/* Main accent: the red lamp glow. */
+	--color-ember-200: #ffc2ae;
+	--color-ember-300: #ff9578;
+	--color-ember-400: #f2654a;
+	--color-ember-500: #d9412f;
+	--color-ember-600: #a52a22;
+
+	/* Secondary accent: cold "hextech" glow for interactive and magic bits. */
+	--color-hex-200: #b8fff5;
+	--color-hex-300: #74efe0;
+	--color-hex-400: #34d3c3;
+	--color-hex-500: #12a99d;
+
+	/* Brass for frames and ornaments; neon pink only for graffiti accents. */
+	--color-brass-200: #f3d79a;
+	--color-brass-300: #e0b866;
+	--color-brass-400: #c7953f;
+	--color-brass-500: #9c6d27;
+	--color-brass-700: #5a3c14;
+	--color-neon-300: #ff7ad1;
+	--color-neon-400: #ff3fb4;
+	--color-neon-500: #e01f93;
+
+	--color-paper: #efe4cf;
+	--color-paper-dim: #c9bda6;
+	--color-wood-900: #1d110b;
+	--color-wood-800: #2e1a10;
+	--color-wood-700: #452717;
+
+	--font-display: 'Cinzel', ui-serif, Georgia, serif;
+	--font-hand: 'Permanent Marker', 'Segoe Print', cursive;
+	--font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+	html {
+		color-scheme: dark;
+	}
+	body {
+		@apply bg-ink-950 font-sans text-paper antialiased;
+	}
+	:focus-visible {
+		@apply outline-2 outline-offset-2 outline-hex-300;
+	}
+}
+
+/* Painted canvas grain over a surface. */
+.paint-texture {
+	background-image: url('/art/texture-grime.webp');
+	background-size: 256px;
+}
+
+/* Makes TMDB photos read as painted. The #painterly SVG filter lives in +layout.svelte. */
+.painterly {
+	filter: url(#painterly) saturate(1.08) contrast(1.06);
+}
+
+/* Fine noise grain over everything. */
+.grain::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	opacity: 0.16;
+	mix-blend-mode: overlay;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@keyframes flicker {
+	0%,
+	100% {
+		opacity: 1;
+	}
+	45% {
+		opacity: 0.88;
+	}
+	52% {
+		opacity: 0.97;
+	}
+	70% {
+		opacity: 0.9;
+	}
+}
+
+@keyframes hex-pulse {
+	0%,
+	100% {
+		box-shadow:
+			0 0 14px 2px rgb(52 211 195 / 0.45),
+			inset 0 0 10px rgb(52 211 195 / 0.25);
+	}
+	50% {
+		box-shadow:
+			0 0 26px 6px rgb(52 211 195 / 0.7),
+			inset 0 0 14px rgb(52 211 195 / 0.4);
+	}
+}
+
+.lamp {
+	animation: flicker 7s ease-in-out infinite;
+}
+.hex-glow {
+	animation: hex-pulse 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.lamp,
+	.hex-glow {
+		animation: none;
+	}
+}

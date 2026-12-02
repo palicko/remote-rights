@@ -6,3 +6,15 @@ tasks/
 !.env.example
 node_modules/
 .DS_Store
+/.svelte-kit
+/build
+vite.config.*.timestamp-*
+
+# superpowers-webentor hook log cache (auto-added)
+.superpowers-webentor/
+
+# Playwright MCP screenshots
+.playwright-mcp/
+
+# Full-size generated art (WebP versions live in static/art)
+art/originals/
