@@ -1,0 +1,11 @@
+# Continuous SQLite backup to Cloudflare R2 (S3-compatible).
+# Credentials come from LITESTREAM_ACCESS_KEY_ID / LITESTREAM_SECRET_ACCESS_KEY in the environment.
+dbs:
+  - path: /data/app.db
+    replica:
+      type: s3
+      bucket: ${LITESTREAM_BUCKET}
+      path: remote-rights
+      endpoint: ${LITESTREAM_ENDPOINT}
+      region: auto
+      force-path-style: true

@@ -1,0 +1,17 @@
+# Only what the build needs; keeps secrets and local data out of the image.
+.git
+.github
+.env
+.env.*
+node_modules
+build
+.svelte-kit
+data
+tasks
+art
+e2e
+test-results
+playwright-report
+.playwright-mcp
+.superpowers-webentor
+.vscode

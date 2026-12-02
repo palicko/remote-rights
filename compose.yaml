@@ -1,0 +1,64 @@
+# Production stack on the VPS: `docker compose pull && docker compose up -d`.
+# Needs .env next to this file (see .env.example) and litestream.yml.
+name: remote-rights
+
+x-litestream: &litestream
+  image: litestream/litestream:0.5.19
+  # Only the backup credentials, not the app's secrets.
+  environment:
+    LITESTREAM_ACCESS_KEY_ID: ${LITESTREAM_ACCESS_KEY_ID:?}
+    LITESTREAM_SECRET_ACCESS_KEY: ${LITESTREAM_SECRET_ACCESS_KEY:?}
+    LITESTREAM_BUCKET: ${LITESTREAM_BUCKET:?}
+    LITESTREAM_ENDPOINT: ${LITESTREAM_ENDPOINT:?}
+  volumes:
+    - data:/data
+    - ./litestream.yml:/etc/litestream.yml:ro
+
+services:
+  # One-shot: on a fresh VPS, pull the database back from R2 before the app starts.
+  litestream-restore:
+    <<: *litestream
+    user: root
+    entrypoint: ['sh', '-c']
+    # chown: the app runs as uid 1000 and must own a restored (or new) database folder.
+    command:
+      - litestream restore -config /etc/litestream.yml -if-db-not-exists -if-replica-exists /data/app.db && chown -R 1000:1000 /data
+    restart: 'no'
+
+  app:
+    image: ${APP_IMAGE:-ghcr.io/OWNER/remote-rights:latest}
+    env_file: .env
+    environment:
+      DATABASE_PATH: /app/data/app.db
+      # Requests arrive through cloudflared; the visitor's IP is in this header (used for rate limits).
+      ADDRESS_HEADER: CF-Connecting-IP
+      # The CSV import accepts files up to 2 MB; adapter-node's default cap is 512 KB.
+      BODY_SIZE_LIMIT: 3M
+    volumes:
+      - data:/app/data
+    depends_on:
+      litestream-restore:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  litestream:
+    <<: *litestream
+    user: '1000:1000'
+    command: ['replicate', '-config', '/etc/litestream.yml']
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Outbound-only tunnel: no ports are published on the VPS.
+  cloudflared:
+    image: cloudflare/cloudflared:2026.11.2
+    command: ['tunnel', '--no-autoupdate', 'run']
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?set TUNNEL_TOKEN in .env}
+    depends_on:
+      - app
+    restart: unless-stopped
+
+volumes:
+  data:

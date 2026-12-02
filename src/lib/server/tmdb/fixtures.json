@@ -1,0 +1,408 @@
+[
+	{
+		"id": 693134,
+		"imdbId": "tt15239678",
+		"title": "Dune: Part Two",
+		"originalTitle": "Dune: Part Two",
+		"year": 2024,
+		"runtime": 166,
+		"genres": ["Science Fiction", "Adventure"],
+		"language": "en",
+		"rating": 8.2,
+		"overview": "Long live the fighters.",
+		"tagline": "Long live the fighters.",
+		"director": "Denis Villeneuve",
+		"cast": [],
+		"trailerKey": null,
+		"posterPath": "/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg",
+		"backdropPath": null,
+		"providers": {
+			"link": null,
+			"flatrate": [
+				{
+					"name": "Max",
+					"logo": null
+				}
+			],
+			"rent": [],
+			"buy": []
+		}
+	},
+	{
+		"id": 129,
+		"imdbId": "tt0245429",
+		"title": "Spirited Away",
+		"originalTitle": "Spirited Away",
+		"year": 2001,
+		"runtime": 125,
+		"genres": ["Animation", "Fantasy"],
+		"language": "ja",
+		"rating": 8.5,
+		"overview": "The tunnel led Chihiro to a mysterious town.",
+		"tagline": "The tunnel led Chihiro to a mysterious town.",
+		"director": "Hayao Miyazaki",
+		"cast": [],
+		"trailerKey": null,
+		"posterPath": "/39wmItIWsg5sZMyRUHLkWBcuVCM.jpg",
+		"backdropPath": null,
+		"providers": {
+			"link": null,
+			"flatrate": [
+				{
+					"name": "Netflix",
+					"logo": null
+				}
+			],
+			"rent": [],
+			"buy": []
+		}
+	},
+	{
+		"id": 238,
+		"imdbId": "tt0068646",
+		"title": "The Godfather",
+		"originalTitle": "The Godfather",
+		"year": 1972,
+		"runtime": 175,
+		"genres": ["Crime", "Drama"],
+		"language": "en",
+		"rating": 8.7,
+		"overview": "An offer you can't refuse.",
+		"tagline": "An offer you can't refuse.",
+		"director": "Francis Ford Coppola",
+		"cast": [],
+		"trailerKey": null,
+		"posterPath": "/3bhkrj58Vtu7enYsRolD1fZdja1.jpg",
+		"backdropPath": null,
+		"providers": {
+			"link": null,
+			"flatrate": [
+				{
+					"name": "SkyShowtime",
+					"logo": null
+				}
+			],
+			"rent": [],
+			"buy": []
+		}
+	},
+	{
+		"id": 496243,
+		"imdbId": "tt6751668",
+		"title": "Parasite",
+		"originalTitle": "Parasite",
+		"year": 2019,
+		"runtime": 133,
+		"genres": ["Thriller", "Drama"],
+		"language": "ko",
+		"rating": 8.5,
+		"overview": "Act like you own the place.",
+		"tagline": "Act like you own the place.",
+		"director": "Bong Joon Ho",
+		"cast": [],
+		"trailerKey": null,
+		"posterPath": "/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg",
+		"backdropPath": null,
+		"providers": {
+			"link": null,
+			"flatrate": [
+				{
+					"name": "Rent",
+					"logo": null
+				}
+			],
+			"rent": [],
+			"buy": []
+		}
+	},
+	{
+		"id": 872585,
+		"imdbId": "tt15398776",
+		"title": "Oppenheimer",
+		"originalTitle": "Oppenheimer",
+		"year": 2023,
+		"runtime": 181,
+		"genres": ["Drama", "History"],
+		"language": "en",
+		"rating": 8.1,
+		"overview": "The world forever changes.",
+		"tagline": "The world forever changes.",
+		"director": "Christopher Nolan",
+		"cast": [],
+		"trailerKey": null,
+		"posterPath": "/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg",
+		"backdropPath": null,
+		"providers": {
+			"link": null,
+			"flatrate": [
+				{
+					"name": "SkyShowtime",
+					"logo": null
+				}
+			],
+			"rent": [],
+			"buy": []
+		}
+	},
+	{
+		"id": 152601,
+		"imdbId": "tt1798709",
+		"title": "Her",
+		"originalTitle": "Her",
+		"year": 2013,
+		"runtime": 126,
+		"genres": ["Romance", "Science Fiction"],
+		"language": "en",
+		"rating": 7.9,
+		"overview": "A Spike Jonze love story.",
+		"tagline": "A Spike Jonze love story.",
+		"director": "Spike Jonze",
+		"cast": [],
+		"trailerKey": null,
+		"posterPath": "/eCOtqtfvn7mxGl6nfmq4b1exJRc.jpg",
+		"backdropPath": null,
+		"providers": {
+			"link": null,
+			"flatrate": [
+				{
+					"name": "Rent",
+					"logo": null
+				}
+			],
+			"rent": [],
+			"buy": []
+		}
+	},
+	{
+		"id": 120467,
+		"imdbId": "tt2278388",
+		"title": "The Grand Budapest Hotel",
+		"originalTitle": "The Grand Budapest Hotel",
+		"year": 2014,
+		"runtime": 100,
+		"genres": ["Comedy"],
+		"language": "en",
+		"rating": 8,
+		"overview": "A murder case of Madam D.",
+		"tagline": "A murder case of Madam D.",
+		"director": "Wes Anderson",
+		"cast": [],
+		"trailerKey": null,
+		"posterPath": "/eWdyYQreja6JGCzqHWXpWHDrrPo.jpg",
+		"backdropPath": null,
+		"providers": {
+			"link": null,
+			"flatrate": [
+				{
+					"name": "Disney+",
+					"logo": null
+				}
+			],
+			"rent": [],
+			"buy": []
+		}
+	},
+	{
+		"id": 157336,
+		"imdbId": "tt0816692",
+		"title": "Interstellar",
+		"originalTitle": "Interstellar",
+		"year": 2014,
+		"runtime": 169,
+		"genres": ["Science Fiction", "Drama"],
+		"language": "en",
+		"rating": 8.4,
+		"overview": "Mankind was born on Earth. It was never meant to die here.",
+		"tagline": "Mankind was born on Earth. It was never meant to die here.",
+		"director": "Christopher Nolan",
+		"cast": [],
+		"trailerKey": null,
+		"posterPath": "/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
+		"backdropPath": null,
+		"providers": {
+			"link": null,
+			"flatrate": [
+				{
+					"name": "Netflix",
+					"logo": null
+				}
+			],
+			"rent": [],
+			"buy": []
+		}
+	},
+	{
+		"id": 335984,
+		"imdbId": "tt1856101",
+		"title": "Blade Runner 2049",
+		"originalTitle": "Blade Runner 2049",
+		"year": 2017,
+		"runtime": 164,
+		"genres": ["Science Fiction", "Mystery"],
+		"language": "en",
+		"rating": 7.6,
+		"overview": "The key to the future is finally unearthed.",
+		"tagline": "The key to the future is finally unearthed.",
+		"director": "Denis Villeneuve",
+		"cast": [],
+		"trailerKey": null,
+		"posterPath": "/gajva2L0rPYkEWjzgFlBXCAVBE5.jpg",
+		"backdropPath": null,
+		"providers": {
+			"link": null,
+			"flatrate": [
+				{
+					"name": "Netflix",
+					"logo": null
+				}
+			],
+			"rent": [],
+			"buy": []
+		}
+	},
+	{
+		"id": 76341,
+		"imdbId": "tt1392190",
+		"title": "Mad Max: Fury Road",
+		"originalTitle": "Mad Max: Fury Road",
+		"year": 2015,
+		"runtime": 120,
+		"genres": ["Action"],
+		"language": "en",
+		"rating": 7.6,
+		"overview": "What a lovely day.",
+		"tagline": "What a lovely day.",
+		"director": "George Miller",
+		"cast": [],
+		"trailerKey": null,
+		"posterPath": "/hA2ple9q4qnwxp3hKVNhroipsir.jpg",
+		"backdropPath": null,
+		"providers": {
+			"link": null,
+			"flatrate": [
+				{
+					"name": "Max",
+					"logo": null
+				}
+			],
+			"rent": [],
+			"buy": []
+		}
+	},
+	{
+		"id": 546554,
+		"imdbId": "tt8946378",
+		"title": "Knives Out",
+		"originalTitle": "Knives Out",
+		"year": 2019,
+		"runtime": 130,
+		"genres": ["Mystery", "Comedy"],
+		"language": "en",
+		"rating": 7.8,
+		"overview": "Hell, any of them could have done it.",
+		"tagline": "Hell, any of them could have done it.",
+		"director": "Rian Johnson",
+		"cast": [],
+		"trailerKey": null,
+		"posterPath": "/pThyQovXQrw2m0s9x82twj48Jq4.jpg",
+		"backdropPath": null,
+		"providers": {
+			"link": null,
+			"flatrate": [
+				{
+					"name": "Prime Video",
+					"logo": null
+				}
+			],
+			"rent": [],
+			"buy": []
+		}
+	},
+	{
+		"id": 313369,
+		"imdbId": "tt3783958",
+		"title": "La La Land",
+		"originalTitle": "La La Land",
+		"year": 2016,
+		"runtime": 128,
+		"genres": ["Romance", "Music"],
+		"language": "en",
+		"rating": 7.9,
+		"overview": "Here’s to the fools who dream.",
+		"tagline": "Here’s to the fools who dream.",
+		"director": "Damien Chazelle",
+		"cast": [],
+		"trailerKey": null,
+		"posterPath": "/uDO8zWDhfWwoFdKS4fzkUJt0Rf0.jpg",
+		"backdropPath": null,
+		"providers": {
+			"link": null,
+			"flatrate": [
+				{
+					"name": "Rent",
+					"logo": null
+				}
+			],
+			"rent": [],
+			"buy": []
+		}
+	},
+	{
+		"id": 545611,
+		"imdbId": "tt6710474",
+		"title": "Everything Everywhere All at Once",
+		"originalTitle": "Everything Everywhere All at Once",
+		"year": 2022,
+		"runtime": 139,
+		"genres": ["Science Fiction", "Comedy"],
+		"language": "en",
+		"rating": 7.8,
+		"overview": "The universe is so much bigger than you realize.",
+		"tagline": "The universe is so much bigger than you realize.",
+		"director": "Daniel Kwan, Daniel Scheinert",
+		"cast": [],
+		"trailerKey": null,
+		"posterPath": "/w3LxiVYdWWRvEVdn5RYq6jIqkb1.jpg",
+		"backdropPath": null,
+		"providers": {
+			"link": null,
+			"flatrate": [
+				{
+					"name": "Prime Video",
+					"logo": null
+				}
+			],
+			"rent": [],
+			"buy": []
+		}
+	},
+	{
+		"id": 329865,
+		"imdbId": "tt2543164",
+		"title": "Arrival",
+		"originalTitle": "Arrival",
+		"year": 2016,
+		"runtime": 116,
+		"genres": ["Science Fiction", "Drama"],
+		"language": "en",
+		"rating": 7.6,
+		"overview": "Why are they here?",
+		"tagline": "Why are they here?",
+		"director": "Denis Villeneuve",
+		"cast": [],
+		"trailerKey": null,
+		"posterPath": "/x2FJsf1ElAgr63Y3PNPtJrcmpoe.jpg",
+		"backdropPath": null,
+		"providers": {
+			"link": null,
+			"flatrate": [
+				{
+					"name": "Netflix",
+					"logo": null
+				}
+			],
+			"rent": [],
+			"buy": []
+		}
+	}
+]

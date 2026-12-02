@@ -18,3 +18,10 @@ vite.config.*.timestamp-*
 
 # Full-size generated art (WebP versions live in static/art)
 art/originals/
+
+# Local SQLite database and dev mail outbox
+data/
+
+# Playwright
+/test-results/
+/playwright-report/

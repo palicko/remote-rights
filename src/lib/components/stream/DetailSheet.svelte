@@ -51,7 +51,7 @@
 		<div
 			class="relative flex gap-4 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:gap-6 sm:p-7"
 		>
-			<div class="brass w-28 shrink-0 self-start rounded-md p-[3px] sm:w-44">
+			<div class="w-28 shrink-0 self-start rounded-md p-[3px] brass sm:w-44">
 				<img
 					src={movie.poster}
 					alt=""

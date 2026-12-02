@@ -388,7 +388,7 @@
 								aria-label={movie.title}
 							>
 								<div class="paint-texture absolute inset-0 opacity-30 mix-blend-overlay"></div>
-								<div class="brass relative w-28 shrink-0 rounded-md p-[3px] sm:w-full">
+								<div class="relative w-28 shrink-0 rounded-md p-[3px] brass sm:w-full">
 									<img
 										src={movie.poster}
 										alt=""
@@ -500,7 +500,7 @@
 						{#if id}
 							{@const removable = canEdit && tonight.includes(id)}
 							<button
-								class="brass relative h-14 w-10 rounded-[4px] p-[2px] disabled:cursor-default"
+								class="relative h-14 w-10 rounded-[4px] p-[2px] brass disabled:cursor-default"
 								disabled={!removable}
 								aria-label={removable ? `Remove ${byId(id).title}` : byId(id).title}
 								onclick={() => toggle(id)}

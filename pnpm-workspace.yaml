@@ -1,3 +1,9 @@
 engineStrict: true
 onlyBuiltDependencies:
   - esbuild
+  - better-sqlite3
+# Skip releases younger than a week: most hijacked npm versions are caught within days.
+minimumReleaseAge: 10080
+# Platform bindings of an already-locked rolldown; the age filter silently dropped them from the lockfile.
+minimumReleaseAgeExclude:
+  - '@rolldown/binding-*'

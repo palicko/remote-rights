@@ -12,4 +12,38 @@ Movie night with friends, without the fight over who holds the remote.
 
 Movies only for now. It runs as an installable web app with push notifications, and you host it yourself.
 
+## Run it locally
+
+Needs Node 24 and pnpm.
+
+```sh
+cp .env.example .env   # set BETTER_AUTH_SECRET and OWNER_EMAIL
+pnpm install
+pnpm dev
+```
+
+`TMDB_TOKEN=fixtures` serves a few built-in movies, so it works offline without a TMDB key. Sign in at http://localhost:5173 with your `OWNER_EMAIL`. Without SMTP settings, the sign-in link is printed in the console and saved in `data/outbox/`.
+
+`pnpm check`, `pnpm test` and `pnpm build` are what CI runs.
+
+## Self-hosting
+
+The production setup is a small VPS running Docker Compose (`compose.yaml`):
+
+- **app**: the image GitHub Actions builds and pushes to GHCR on every push to `main`.
+- **cloudflared**: a Cloudflare Tunnel, so the VPS publishes no ports. Point the tunnel's public hostname at `http://app:3000`.
+- **litestream**: continuous SQLite backup to Cloudflare R2. On a fresh server, `litestream-restore` pulls the database back before the app starts.
+
+To set it up:
+
+1. On the VPS, put `compose.yaml`, `litestream.yml` and a filled-in `.env` (from `.env.example`) in one folder, then run `docker compose up -d`.
+2. Sign in with `OWNER_EMAIL`. Everyone else joins through an invite link.
+3. For deploys on push, add these repository secrets: `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, `VPS_FINGERPRINT`, and optionally `VPS_PORT` and `DEPLOY_PATH`. Without `VPS_HOST` the deploy step is skipped.
+
+Magic-link email goes over SMTP (Resend's free tier works). Push notifications need a VAPID key pair (`pnpm dlx web-push generate-vapid-keys`).
+
+## License
+
+[MIT](LICENSE)
+
 Movie data and images come from [TMDB](https://www.themoviedb.org/). Streaming availability comes from [JustWatch](https://www.justwatch.com/). This product uses the TMDB API but is not endorsed or certified by TMDB.
