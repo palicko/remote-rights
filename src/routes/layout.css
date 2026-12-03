@@ -395,3 +395,19 @@
 		display: none;
 	}
 }
+
+/* Movie sheet: slides up on phones, fades in on desktop. */
+@keyframes sheet-up {
+	from {
+		translate: 0 40%;
+		opacity: 0;
+	}
+}
+dialog.sheet[open] {
+	animation: sheet-up 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+	dialog.sheet[open] {
+		animation: none;
+	}
+}

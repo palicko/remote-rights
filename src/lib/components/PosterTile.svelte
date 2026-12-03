@@ -22,6 +22,8 @@
 		size?: 'sm' | 'lg';
 		/** Button tiles only: shown dimmed and can't be chosen (e.g. locked for another night). */
 		disabled?: boolean;
+		/** Button tiles only: a small ⓘ link to the movie (opens the details sheet). */
+		detailsHref?: string;
 	}
 
 	let {
@@ -31,7 +33,8 @@
 		status = null,
 		note = null,
 		size = 'sm',
-		disabled = false
+		disabled = false,
+		detailsHref
 	}: Props = $props();
 	const label = $derived(
 		`${movie.title}${movie.year ? `, ${movie.year}` : ''}${status === 'chosen' ? ', selected' : ''}${status === 'vetoed' ? ', vetoed' : ''}${note ? `, ${note}` : ''}`
@@ -106,16 +109,25 @@
 		{@render body()}
 	</a>
 {:else}
-	<button
-		type="button"
-		{onclick}
-		{disabled}
-		aria-label={label}
-		class={[
-			'group block shrink-0 snap-start text-left disabled:cursor-not-allowed disabled:opacity-50',
-			size === 'sm' ? 'w-28 sm:w-36 lg:w-40' : 'w-full'
-		]}
-	>
-		{@render body()}
-	</button>
+	<!-- Wrapper so the details link can sit on the tile without nesting inside the button. -->
+	<div class={['relative shrink-0 snap-start', size === 'sm' ? 'w-28 sm:w-36 lg:w-40' : 'w-full']}>
+		<button
+			type="button"
+			{onclick}
+			{disabled}
+			aria-label={label}
+			class="group block w-full text-left disabled:cursor-not-allowed disabled:opacity-50"
+		>
+			{@render body()}
+		</button>
+		{#if detailsHref}
+			<a
+				href={detailsHref}
+				aria-label="{movie.title} details"
+				class="absolute top-2 left-2 grid size-8 place-items-center rounded-full bg-ink-950/85 font-serif text-base font-bold text-brass-200 italic ring-1 ring-brass-400/70 backdrop-blur hover:text-paper"
+			>
+				i
+			</a>
+		{/if}
+	</div>
 {/if}

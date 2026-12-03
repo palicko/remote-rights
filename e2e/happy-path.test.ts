@@ -55,6 +55,26 @@ test('invite, accept, deal, veto, pick, mark watched', async ({ browser }) => {
 	await finishWelcome(palo, 'Palo');
 	for (const q of ['Dune', 'Arrival', 'Parasite', 'Interstellar']) await addToWatchlist(palo, q);
 
+	// Movie links open as a sheet over the page (shallow routing); Esc returns to the list.
+	await palo.goto('/watchlist');
+	await palo
+		.getByRole('link', { name: /^Arrival/ })
+		.first()
+		.click();
+	const sheet = palo.getByRole('dialog', { name: 'Arrival' });
+	await expect(sheet).toBeVisible();
+	await expect(sheet.getByRole('link', { name: /IMDb/ })).toHaveAttribute(
+		'href',
+		/imdb\.com\/title\/tt/
+	);
+	// Actions inside the sheet update it in place and keep the movie URL.
+	await sheet.getByRole('button', { name: /Favorite/ }).click();
+	await expect(sheet.getByRole('button', { name: '♥ Favorite' })).toBeVisible();
+	await expect(palo).toHaveURL(/\/movie\/\d+$/);
+	await palo.keyboard.press('Escape');
+	await expect(sheet).toHaveCount(0);
+	await expect(palo).toHaveURL(/\/watchlist$/);
+
 	// Invite link → Jana signs up through it and the two are linked.
 	await palo.goto('/friends');
 	await palo.getByRole('button', { name: 'Create invite link' }).click();
@@ -69,7 +89,7 @@ test('invite, accept, deal, veto, pick, mark watched', async ({ browser }) => {
 	await palo.goto('/friends');
 	await palo.getByRole('link', { name: /Plan a night/ }).click();
 	await palo.getByRole('button', { name: 'Invite Jana' }).click();
-	await palo.waitForURL(/\/nights\/[\w-]+$/);
+	await palo.waitForURL(/\/nights\/(?!new$)[\w-]+$/);
 	const nightUrl = palo.url();
 
 	await jana.goto(nightUrl);
@@ -77,7 +97,11 @@ test('invite, accept, deal, veto, pick, mark watched', async ({ browser }) => {
 
 	// Palo's screen moves on by itself (SSE): deal three by hand.
 	for (const title of ['Dune: Part Two', 'Arrival', 'Parasite']) {
-		await palo.getByRole('button', { name: new RegExp(`^${title}, \\d{4}`) }).click();
+		// Arrival is a favorite now, so it shows in both the Favorites and the watchlist row.
+		await palo
+			.getByRole('button', { name: new RegExp(`^${title}, \\d{4}`) })
+			.first()
+			.click();
 	}
 	await palo.getByRole('button', { name: 'Send to Jana' }).click();
 

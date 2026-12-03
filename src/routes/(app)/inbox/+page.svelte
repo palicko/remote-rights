@@ -1,4 +1,5 @@
 <script lang="ts">
+	import EmptyState from '#lib/components/EmptyState.svelte';
 	let { data } = $props();
 
 	const ago = (d: Date) => {
@@ -20,9 +21,7 @@
 <div class="px-4 py-6 sm:px-8">
 	<h1 class="heading text-2xl">Inbox</h1>
 	{#if data.items.length === 0}
-		<p class="mt-8 text-center text-sm text-paper-dim">
-			Nothing yet. Invites, picks and reminders show up here.
-		</p>
+		<EmptyState art="empty-inbox" text="Nothing yet. Invites, picks and reminders show up here." />
 	{:else}
 		<ul class="mt-5 space-y-2">
 			{#each data.items as item (item.id)}

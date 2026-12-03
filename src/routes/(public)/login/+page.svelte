@@ -16,6 +16,11 @@
 	<div class="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/70 to-ink-950/30"></div>
 
 	<div class="relative w-full max-w-sm">
+		<img
+			src="/art/remote.webp"
+			alt=""
+			class="float -mb-2 -ml-4 w-32 -rotate-12 drop-shadow-[0_0_30px_rgb(52_211_195/.45)]"
+		/>
 		<h1 class="font-display text-4xl font-black tracking-wide text-brass-300">Remote Rights</h1>
 		<p class="mt-2 text-paper-dim">
 			Movie night with friends, without the fight over who holds the remote.

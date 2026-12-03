@@ -25,7 +25,14 @@
 	<div class="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/75 to-ink-950/40"></div>
 
 	<div class="relative w-full max-w-sm">
-		<p class="font-display text-xl font-black tracking-wide text-brass-300">Remote Rights</p>
+		<p class="flex items-center gap-2 font-display text-xl font-black tracking-wide text-brass-300">
+			<img
+				src="/art/remote.webp"
+				alt=""
+				class="float -my-4 -ml-3 w-20 -rotate-12 drop-shadow-[0_0_24px_rgb(52_211_195/.45)]"
+			/>
+			Remote Rights
+		</p>
 
 		<div class="mt-6 panel p-6">
 			{#if !data.inviter}

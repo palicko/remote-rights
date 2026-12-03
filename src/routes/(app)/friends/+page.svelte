@@ -1,4 +1,5 @@
 <script lang="ts">
+	import EmptyState from '#lib/components/EmptyState.svelte';
 	import { enhance } from '$app/forms';
 	import Avatar from '#lib/components/Avatar.svelte';
 
@@ -61,9 +62,10 @@
 	{#if form?.message}<p class="mt-4 text-sm text-ember-300" role="alert">{form.message}</p>{/if}
 
 	{#if data.friends.length === 0}
-		<p class="mt-8 text-center text-sm text-paper-dim">
-			No friends yet. Send an invite link to start planning movie nights.
-		</p>
+		<EmptyState
+			art="empty-friends"
+			text="No friends yet. Send an invite link to start planning movie nights."
+		/>
 	{:else}
 		<ul class="mt-6 space-y-3">
 			{#each data.friends as friend (friend.id)}

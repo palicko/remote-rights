@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 
 	let { data, form } = $props();
 	let input = $state<HTMLInputElement>();
@@ -12,7 +12,7 @@
 	// Poll while the background job runs; it lives in server memory, so there's no event to wait for.
 	$effect(() => {
 		if (!s?.running) return;
-		const timer = setInterval(invalidateAll, 2000);
+		const timer = setInterval(refreshAll, 2000);
 		return () => clearInterval(timer);
 	});
 

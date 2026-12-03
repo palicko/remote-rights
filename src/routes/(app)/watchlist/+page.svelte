@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { page } from '$app/state';
 	import PosterTile from '#lib/components/PosterTile.svelte';
 	import Row from '#lib/components/Row.svelte';
 	import TmdbCredit from '#lib/components/TmdbCredit.svelte';
@@ -150,7 +149,7 @@
 			</select>
 		</label>
 		<noscript><button class="btn-ghost">Filter</button></noscript>
-		{#if data.filtered}<a href={page.url.pathname} class="pb-2.5 text-sm text-hex-300 underline">
+		{#if data.filtered}<a href="/watchlist" class="pb-2.5 text-sm text-hex-300 underline">
 				Clear
 			</a>{/if}
 	</form>

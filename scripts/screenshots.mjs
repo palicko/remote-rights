@@ -11,10 +11,12 @@ const out = process.argv[2] || 'data/shots';
 mkdirSync(out, { recursive: true });
 
 const browser = await chromium.launch();
+// VIEWPORT=1280x800 for a desktop pass; phone size by default.
+const [W, H] = (process.env.VIEWPORT || '390x844').split('x').map(Number);
 const ctx = () =>
 	browser.newContext({
-		viewport: { width: 390, height: 844 },
-		deviceScaleFactor: 2,
+		viewport: { width: W, height: H },
+		deviceScaleFactor: W > 800 ? 1 : 2,
 		colorScheme: 'dark'
 	});
 const palko = await (await ctx()).newPage();
@@ -74,7 +76,7 @@ await palko
 	.click();
 await shot(palko, 'night-new');
 await palko.getByRole('button', { name: /^Invite Jarka/ }).click();
-await palko.waitForURL(/\/nights\/[\w-]+$/);
+await palko.waitForURL(/\/nights\/(?!new$)[\w-]+$/);
 const night = palko.url();
 await shot(palko, 'night-invited-palko');
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import EmptyState from '#lib/components/EmptyState.svelte';
 	import { enhance } from '$app/forms';
 	import TmdbCredit from '#lib/components/TmdbCredit.svelte';
 	import { tmdbImage } from '#lib/tmdb-images.ts';
@@ -20,9 +21,10 @@
 	<h1 class="mt-2 heading text-2xl">Watched</h1>
 
 	{#if !data.history.length}
-		<p class="mt-4 text-paper-dim">
-			Nothing watched yet. Movies you mark as seen, or watch on a movie night, land here.
-		</p>
+		<EmptyState
+			art="empty-history"
+			text="Nothing watched yet. Movies you mark as seen, or watch on a movie night, land here."
+		/>
 	{:else}
 		<ul class="mt-4 divide-y divide-ink-700">
 			{#each data.history as m (m.id)}

@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { invalidateAll } from '$app/navigation';
+	import { goto, preloadData, refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import Avatar from '#lib/components/Avatar.svelte';
+	import MovieSheet from '#lib/components/MovieSheet.svelte';
 
 	let { data, children } = $props();
 
@@ -24,11 +25,45 @@
 	const active = (href: string) =>
 		href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href);
 
+	// Every movie link in the app opens as a sheet over the current page instead of leaving it.
+	// New-tab clicks, the movie page itself and failed loads fall through to a normal navigation.
+	let opening = false;
+	async function openMovie(e: MouseEvent) {
+		if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+			return;
+		const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="/movie/"]');
+		if (!a || a.target || page.route.id === '/(app)/movie/[id]') return;
+		e.preventDefault();
+		// One sheet at a time: a double click would otherwise push two history entries.
+		if (opening || page.state.movie) return;
+		opening = true;
+		const href = a.getAttribute('href')!;
+		const from = page.url.href;
+		try {
+			const result = await preloadData(href);
+			// The user moved on while TMDB was slow; don't pop a sheet over the new page.
+			if (page.url.href !== from) return;
+			if (result.type === 'loaded' && result.status === 200) {
+				await goto(href, {
+					shallow: true,
+					state: { movie: result.data as App.PageState['movie'] }
+				});
+			} else {
+				await goto(href);
+			}
+		} catch {
+			// Aborted by another navigation; nothing to undo.
+		} finally {
+			opening = false;
+		}
+	}
+
 	onMount(() => {
 		// Live updates: the server pings, we reload page data. Other changes land when the app regains focus.
 		const events = new EventSource('/api/events');
-		events.onmessage = () => invalidateAll();
-		const onVisible = () => document.visibilityState === 'visible' && invalidateAll();
+		// refreshAll, not invalidateAll: it keeps page.state, so an open movie sheet survives a ping.
+		events.onmessage = () => refreshAll();
+		const onVisible = () => document.visibilityState === 'visible' && refreshAll();
 		document.addEventListener('visibilitychange', onVisible);
 		return () => {
 			events.close();
@@ -36,6 +71,9 @@
 		};
 	});
 </script>
+
+<!-- Capture phase: runs before the SvelteKit router claims the click. -->
+<svelte:document onclickcapture={openMovie} />
 
 <div class="grain relative min-h-dvh pb-24 sm:pb-8">
 	<header class="sticky top-0 z-30 bg-ink-950/85 backdrop-blur-md">
@@ -79,6 +117,10 @@
 	<main class="mx-auto max-w-6xl">
 		{@render children()}
 	</main>
+
+	{#if page.state.movie}
+		{#key page.state.movie.movie.id}<MovieSheet data={page.state.movie} />{/key}
+	{/if}
 
 	<nav
 		class="fixed inset-x-0 bottom-0 z-30 border-t border-brass-400/30 bg-ink-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md sm:hidden"

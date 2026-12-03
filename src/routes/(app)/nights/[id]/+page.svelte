@@ -31,9 +31,11 @@
 	// --- Picker's tray ---
 	const need = $derived(r.phase === 'replacing' ? 1 : HAND_SIZE);
 	let tray = $state<number[]>([]);
-	// A new phase (often from the other person, via SSE) starts with an empty tray.
+	// A new phase (often from the other person, via SSE) starts with an empty tray. Depend on the
+	// phase string, not `r`: every data refresh brings a new round object and would wipe the tray.
+	const phase = $derived(r.phase);
 	$effect.pre(() => {
-		void r.phase;
+		void phase;
 		tray = [];
 	});
 	const handPick = $derived(!!data.rows && (r.phase === 'dealing' || n.mode === 'hand'));
@@ -44,6 +46,12 @@
 
 	let filters = $state({ genre: '', maxRuntime: '', lang: '', minYear: '' });
 	const all = $derived(data.rows?.watchlist ?? []);
+	// A movie can leave the watchlist mid-deal (Seen it / Remove in the details sheet); drop it from
+	// the tray too, or it would sit there unremovable and the deal would be rejected.
+	$effect.pre(() => {
+		const ids = new Set(all.map((m) => m.id));
+		if (tray.some((id) => !ids.has(id))) tray = tray.filter((id) => ids.has(id));
+	});
 	const options = $derived(filterOptions(all));
 	const shown = $derived(
 		applyFilters(all, {
@@ -364,7 +372,7 @@
 						{r.jokerUsed ? 'No veto left. Pick one.' : 'Pick one, or veto the one you like least.'}
 					{/if}
 				</p>
-				<div class="deal grid gap-4 sm:grid-cols-3">
+				<div class="deal grid max-w-4xl gap-4 sm:grid-cols-3">
 					{#each r.hand as id, i (id)}
 						{@const m = movieOf(id)}
 						{@const isVetoed = r.phase === 'replacing' && id === r.jokered}
@@ -511,6 +519,7 @@
 								note={noteFor(m.id)}
 								disabled={locked.has(m.id) || outTonight.has(m.id)}
 								onclick={() => toggle(m.id)}
+								detailsHref="/movie/{m.id}"
 							/>
 						{/each}
 					</Row>
