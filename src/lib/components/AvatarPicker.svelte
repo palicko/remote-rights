@@ -3,11 +3,13 @@
 	import Avatar from './Avatar.svelte';
 
 	let { value = $bindable() }: { value: string } = $props();
+	// A retired avatar id would leave no radio checked, and the form would then fail on save.
+	if (!AVATARS.some((a) => a.id === value)) value = AVATARS[0].id;
 </script>
 
 <fieldset>
 	<legend class="label">Avatar</legend>
-	<div class="grid grid-cols-5 gap-3 sm:grid-cols-9">
+	<div class="grid grid-cols-5 gap-3 sm:grid-cols-10">
 		{#each AVATARS as a (a.id)}
 			<label
 				class={[

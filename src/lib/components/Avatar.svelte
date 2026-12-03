@@ -21,12 +21,5 @@
 	style:background="radial-gradient(circle at 30% 25%, {a.tint}, #06080e 85%)"
 	title={name}
 >
-	<img
-		src={a.src}
-		alt={name}
-		class={[
-			'h-full w-full',
-			a.emblem ? 'scale-110 object-contain p-[12%] mix-blend-screen' : 'object-cover'
-		]}
-	/>
+	<img src={a.src} alt={name} class="h-full w-full object-cover" />
 </span>

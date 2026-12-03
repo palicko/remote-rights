@@ -205,3 +205,193 @@
 		opacity: 0.45;
 	}
 }
+
+/* --- Motion for the stream home and the night. All off under reduced motion (bottom). --- */
+
+@keyframes float {
+	0%,
+	100% {
+		translate: 0 0;
+	}
+	50% {
+		translate: 0 -4px;
+	}
+}
+.float {
+	animation: float 3.2s ease-in-out infinite;
+}
+
+@keyframes rise {
+	from {
+		opacity: 0;
+		translate: 0 14px;
+	}
+}
+.rise > * {
+	animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.rise > :nth-child(2) {
+	animation-delay: 60ms;
+}
+.rise > :nth-child(3) {
+	animation-delay: 120ms;
+}
+.rise > :nth-child(4) {
+	animation-delay: 180ms;
+}
+.rise > :nth-child(n + 5) {
+	animation-delay: 240ms;
+}
+
+@keyframes pulse-ring {
+	0% {
+		box-shadow: 0 0 0 0 rgb(242 101 74 / 0.6);
+	}
+	100% {
+		box-shadow: 0 0 0 16px rgb(242 101 74 / 0);
+	}
+}
+.pulse-ring {
+	animation: pulse-ring 1.8s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.float,
+	.rise > *,
+	.pulse-ring {
+		animation: none;
+	}
+}
+
+/* Cards arrive face-down and flip; --i staggers them. */
+.deal {
+	perspective: 1200px;
+}
+.deal > .card {
+	position: relative;
+	transform-style: preserve-3d;
+	animation: flip-in 0.9s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+	animation-delay: calc(var(--i, 0) * 280ms + 150ms);
+}
+/* .card wraps the face (which may clip with overflow, flattening 3D) and the back as siblings. */
+.deal > .card > * {
+	backface-visibility: hidden;
+}
+.deal > .card > .back {
+	position: absolute;
+	inset: 0;
+	border-radius: 12px;
+	background: url('/art/card-back.webp') center / cover;
+	box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.9);
+	transform: rotateY(180deg);
+}
+/* No opacity here: opacity < 1 flattens preserve-3d and the back face never shows. */
+@keyframes flip-in {
+	0% {
+		transform: translateY(60px) rotateY(180deg) scale(0.9);
+	}
+	30% {
+		transform: translateY(0) rotateY(180deg) scale(1);
+	}
+	100% {
+		transform: rotateY(0deg);
+	}
+}
+
+@keyframes bob {
+	0%,
+	100% {
+		translate: 0 0;
+		rotate: var(--r, 0deg);
+	}
+	50% {
+		translate: 0 -8px;
+		rotate: calc(var(--r, 0deg) * -1);
+	}
+}
+.bob {
+	animation: bob 2.4s ease-in-out infinite;
+	animation-delay: calc(var(--i, 0) * 300ms);
+}
+
+/* The Joker: full-screen moment when a veto lands. */
+@keyframes joker-in {
+	0% {
+		opacity: 0;
+		transform: scale(0.4) rotate(-12deg);
+	}
+	25% {
+		opacity: 1;
+		transform: scale(1.08) rotate(3deg);
+	}
+	40% {
+		transform: scale(1) rotate(0deg);
+	}
+	80% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0;
+		transform: scale(1.15);
+	}
+}
+@keyframes spin-slow {
+	to {
+		rotate: 360deg;
+	}
+}
+@keyframes backdrop-flash {
+	0% {
+		opacity: 0;
+	}
+	15% {
+		opacity: 1;
+	}
+	80% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0;
+	}
+}
+.joker-moment {
+	animation: backdrop-flash 1.8s ease-out both;
+}
+.joker-moment .mask {
+	animation: joker-in 1.8s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+.joker-moment .burst,
+.reveal-burst {
+	animation: spin-slow 18s linear infinite;
+}
+
+/* Reveal: the crown is sprayed on left to right. */
+@keyframes spray {
+	from {
+		clip-path: inset(0 100% 0 0);
+		filter: blur(6px);
+	}
+	to {
+		clip-path: inset(0 0 0 0);
+		filter: blur(0);
+	}
+}
+.spray {
+	animation: spray 0.9s steps(12, end) both;
+	animation-delay: var(--d, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.deal > .card,
+	.bob,
+	.joker-moment,
+	.joker-moment .mask,
+	.joker-moment .burst,
+	.reveal-burst,
+	.spray {
+		animation: none;
+	}
+	.deal > .card > .back {
+		display: none;
+	}
+}

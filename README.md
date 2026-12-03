@@ -24,6 +24,8 @@ pnpm dev
 
 `TMDB_TOKEN=fixtures` serves a few built-in movies, so it works offline without a TMDB key. Sign in at http://localhost:5173 with your `OWNER_EMAIL`. Without SMTP settings, the sign-in link is printed in the console and saved in `data/outbox/`.
 
+To try a movie night without the invite flow, run `pnpm seed`. It adds a second account, `friend@example.com` (Jarka), links it to your `OWNER_EMAIL`, and fills both watchlists. Sign in as each one in a separate browser profile, for example a normal window and a private one.
+
 `pnpm check`, `pnpm test` and `pnpm build` are what CI runs.
 
 ## Self-hosting

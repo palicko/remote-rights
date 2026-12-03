@@ -76,6 +76,22 @@
 			? fade(node, { duration: 200 })
 			: fly(node, { y: 40, delay: i * 120, duration: 600, easing: backOut });
 
+	// Big moments play on the transition itself, live for both players, not on every page load.
+	let joker = $state(false);
+	let lastPhase: string | null = null;
+	$effect(() => {
+		const phase = r.phase;
+		if (lastPhase === 'choosing' && phase === 'replacing' && !reduced()) {
+			joker = true;
+			navigator.vibrate?.([40, 60, 120]);
+			setTimeout(() => (joker = false), 1800);
+		}
+		if (lastPhase && lastPhase !== 'picked' && phase === 'picked') {
+			navigator.vibrate?.([30, 40, 30, 40, 200]);
+		}
+		lastPhase = phase;
+	});
+
 	let busy = $state(false);
 	const submit: SubmitFunction = () => {
 		busy = true;
@@ -101,6 +117,35 @@
 <svelte:head><title>Movie night · {when} · Remote Rights</title></svelte:head>
 
 <div class={['relative', data.rows && 'pb-40']}>
+	{#if joker}
+		<div
+			class="joker-moment pointer-events-none fixed inset-0 z-50 grid place-items-center overflow-hidden bg-ink-950/85 backdrop-blur-sm"
+			role="status"
+		>
+			<img
+				src="/art/hextech-burst.webp"
+				alt=""
+				class="burst absolute w-[160vmin] max-w-none opacity-80 mix-blend-screen"
+			/>
+			<div class="mask relative flex flex-col items-center">
+				<img
+					src="/art/joker-art.webp"
+					alt=""
+					class="w-56 rounded-2xl shadow-[0_0_80px_rgb(52_211_195/.6)] ring-2 ring-hex-400 sm:w-72"
+				/>
+				<p
+					class="-mt-6 -rotate-6 font-hand text-6xl text-neon-400 drop-shadow-[0_0_18px_rgb(255_63_180/.8)]"
+				>
+					Veto!
+				</p>
+				<p class="mt-2 text-paper">
+					{iPick
+						? `${otherName} played the Joker on ${vetoedMovie?.title}`
+						: `The Joker takes ${vetoedMovie?.title}`}
+				</p>
+			</div>
+		</div>
+	{/if}
 	<!-- Header -->
 	<section class="relative overflow-hidden">
 		<img
@@ -114,11 +159,18 @@
 			<p class="mt-2 font-hand text-hex-300">{when}</p>
 			<h1 class="heading text-2xl sm:text-3xl">Movie night with {otherName}</h1>
 			{#if picker && n.status !== 'declined' && n.status !== 'expired'}
-				<div class="mt-3 flex flex-wrap items-center gap-2 text-sm text-paper-dim">
-					<Avatar avatar={picker.avatar} name={picker.name} size="size-7" />
+				<div class="mt-4 flex flex-wrap items-center gap-2 text-sm text-paper-dim">
+					<span class="relative mr-2">
+						<Avatar avatar={picker.avatar} name={picker.name} size="size-10" />
+						<img
+							src="/art/remote.webp"
+							alt=""
+							class="float absolute -right-3 -bottom-2 w-7 rotate-[25deg] drop-shadow-[0_0_8px_rgb(52_211_195/.7)]"
+						/>
+					</span>
 					<span>
-						<strong class="text-paper">{iPick ? 'You' : picker.name}</strong>
-						{iPick ? 'pick' : 'picks'}
+						<strong class="text-paper">{iPick ? 'You hold' : `${picker.name} holds`}</strong>
+						the remote
 					</span>
 					{#if isOpen && r.phase === 'dealing' && other}
 						<form method="POST" action="?/picker" use:enhance={submit}>
@@ -144,11 +196,19 @@
 
 	{#if n.status === 'invited'}
 		<section class="px-4 sm:px-8">
-			<div class="max-w-lg panel p-5">
+			<div class="relative max-w-lg overflow-hidden panel p-5">
+				<img
+					src="/art/remote.webp"
+					alt=""
+					class="float pointer-events-none absolute -top-4 -right-6 w-32 rotate-[20deg] opacity-90 drop-shadow-[0_0_24px_rgb(52_211_195/.45)]"
+				/>
 				{#if n.createdBy === me}
-					<p class="font-hand text-xl text-paper-dim">Waiting for {otherName} to accept…</p>
+					<p class="relative pr-20 font-hand text-xl text-paper-dim">
+						Waiting for {otherName} to accept…
+					</p>
 				{:else}
-					<h2 class="heading text-lg">{otherName} invited you</h2>
+					<p class="relative font-hand text-hex-300">You’re invited</p>
+					<h2 class="relative pr-20 heading text-2xl">{otherName} wants a movie night</h2>
 					<p class="mt-1 text-paper-dim">
 						{when}. {picker?.id === me
 							? 'You pick the movies.'
@@ -161,9 +221,9 @@
 							{data.pickerNote}
 						</p>
 					{/if}
-					<div class="mt-4 flex gap-2">
+					<div class="relative mt-5 flex gap-2">
 						<form method="POST" action="?/accept" use:enhance={submit}>
-							<button class="btn" disabled={busy}>Accept</button>
+							<button class="pulse-ring btn px-6" disabled={busy}>Accept</button>
 						</form>
 						<form method="POST" action="?/decline" use:enhance={submit}>
 							<button class="btn-ghost" disabled={busy}>Decline</button>
@@ -198,32 +258,44 @@
 			aria-live="polite"
 		>
 			<img
-				src={tmdbImage(pickMovie.backdropPath ?? pickMovie.posterPath, 'w780')}
+				src="/art/reveal-stage.webp"
 				alt=""
-				class="absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-xl"
+				class="absolute inset-0 h-full w-full object-cover object-top opacity-80"
 			/>
-			<div class="paint-texture absolute inset-0 opacity-40 mix-blend-overlay"></div>
+			<div class="paint-texture absolute inset-0 opacity-30 mix-blend-overlay"></div>
 			<div
-				class="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/60 to-ink-950/30"
+				class="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/40 to-ink-950/10"
 			></div>
 			<div class="relative flex flex-col items-center">
-				<div in:enter>
-					<img src="/art/graffiti-crown.webp" alt="" class="mx-auto -mb-3 w-24 mix-blend-screen" />
+				<div>
+					<img
+						src="/art/graffiti-crown.webp"
+						alt=""
+						class="spray mx-auto -mb-3 w-24 mix-blend-screen"
+						style:--d="200ms"
+					/>
 					<p
-						class="font-hand text-3xl text-neon-400 drop-shadow-[0_0_14px_rgb(255_63_180/.7)] sm:text-4xl"
+						class="spray font-hand text-3xl text-neon-400 drop-shadow-[0_0_14px_rgb(255_63_180/.7)] sm:text-4xl"
+						style:--d="700ms"
 					>
 						{n.status === 'watched' ? 'Watched' : 'Tonight’s pick'}
 					</p>
 				</div>
-				<div
-					class="mt-4 w-48 rounded-lg p-1 shadow-[0_24px_50px_-12px_rgb(0_0_0/.9),0_0_40px_rgb(217_65_47/.25)] brass sm:w-60"
-					in:enter={{ i: 1 }}
-				>
+				<div class="relative mt-4" in:enter={{ i: 1 }}>
 					<img
-						src={tmdbImage(pickMovie.posterPath, 'w500')}
+						src="/art/hextech-burst.webp"
 						alt=""
-						class="painterly aspect-[2/3] w-full rounded-md object-cover"
+						class="reveal-burst pointer-events-none absolute top-1/2 left-1/2 w-[200%] max-w-none -translate-x-1/2 -translate-y-1/2 opacity-60 mix-blend-screen"
 					/>
+					<div
+						class="relative w-48 rounded-lg p-1 shadow-[0_24px_50px_-12px_rgb(0_0_0/.9),0_0_40px_rgb(217_65_47/.25)] brass sm:w-60"
+					>
+						<img
+							src={tmdbImage(pickMovie.posterPath, 'w500')}
+							alt=""
+							class="painterly aspect-[2/3] w-full rounded-md object-cover"
+						/>
+					</div>
 				</div>
 				<h2
 					class="mt-5 font-display text-3xl font-black text-brass-200 sm:text-5xl"
@@ -261,9 +333,23 @@
 	{:else}
 		<!-- Accepted, nothing picked yet -->
 		{#if r.phase === 'dealing' && !iPick}
-			<p class="mt-10 px-4 text-center font-hand text-2xl text-paper-dim">
-				{picker?.name ?? 'The picker'} is picking three…
-			</p>
+			<section class="mt-8 px-4 text-center sm:px-8" aria-live="polite">
+				<div class="flex justify-center gap-3" aria-hidden="true">
+					{#each [-4, 0, 4] as r, i (i)}
+						<img
+							src="/art/card-back.webp"
+							alt=""
+							class="bob w-24 rounded-xl shadow-[0_18px_40px_-12px_rgb(0_0_0/.9)] sm:w-32"
+							style:--i={i}
+							style:--r="{r}deg"
+						/>
+					{/each}
+				</div>
+				<p class="mt-6 font-hand text-2xl text-paper-dim">
+					{picker?.name ?? 'The picker'} is picking three…
+				</p>
+				<p class="mt-1 text-sm text-paper-dim">You’ll get a notification when they land.</p>
+			</section>
 		{:else if r.phase !== 'dealing'}
 			<section class="px-4 sm:px-8" aria-label="Tonight’s three">
 				<p class="mb-3 text-sm text-paper-dim">
@@ -278,87 +364,93 @@
 						{r.jokerUsed ? 'No veto left. Pick one.' : 'Pick one, or veto the one you like least.'}
 					{/if}
 				</p>
-				<div class="grid gap-4 sm:grid-cols-3">
+				<div class="deal grid gap-4 sm:grid-cols-3">
 					{#each r.hand as id, i (id)}
 						{@const m = movieOf(id)}
 						{@const isVetoed = r.phase === 'replacing' && id === r.jokered}
 						{#if m}
-							<article
-								class={[
-									'relative flex gap-4 overflow-hidden panel p-3 sm:flex-col sm:p-4',
-									vetoing === m.id && !reduced() && 'glitch',
-									isVetoed && 'opacity-50 grayscale'
-								]}
-								in:enter={{ i }}
-								aria-label={m.title}
-							>
-								<div class="paint-texture absolute inset-0 opacity-30 mix-blend-overlay"></div>
-								<a
-									href="/movie/{m.id}"
-									class="relative w-28 shrink-0 self-start rounded-md p-[3px] brass sm:w-full"
-									aria-label="{m.title} details"
+							<div class="card" style:--i={i}>
+								<article
+									class={[
+										'relative flex h-full gap-4 overflow-hidden panel p-3 sm:flex-col sm:p-4',
+										vetoing === m.id && !reduced() && 'glitch',
+										isVetoed && 'opacity-50 grayscale'
+									]}
+									aria-label={m.title}
 								>
-									<img
-										src={tmdbImage(m.posterPath, 'w342')}
-										alt=""
-										class="painterly aspect-[2/3] w-full rounded-[3px] object-cover"
-									/>
-									{#if isVetoed}<img
-											src="/art/graffiti-x.webp"
+									<div class="paint-texture absolute inset-0 opacity-30 mix-blend-overlay"></div>
+									<a
+										href="/movie/{m.id}"
+										class="relative w-28 shrink-0 self-start rounded-md p-[3px] brass sm:w-full"
+										aria-label="{m.title} details"
+									>
+										<img
+											src={tmdbImage(m.posterPath, 'w342')}
 											alt=""
-											class="absolute inset-0 m-auto size-3/4 mix-blend-screen"
-										/>{/if}
-								</a>
-								<div class="relative flex min-w-0 flex-1 flex-col">
-									<h2 class="font-display text-lg leading-tight font-bold text-brass-200">
-										{m.title}
-									</h2>
-									<p class="mt-1 text-xs text-paper-dim">
-										{[m.year, runtimeLabel(m.runtime), m.rating ? `★ ${m.rating.toFixed(1)}` : null]
-											.filter(Boolean)
-											.join(' · ')}
-									</p>
-									<p class="mt-1 text-xs text-paper-dim">
-										{m.genres.join(', ')}{m.language && m.language !== 'en'
-											? ` · ${languageName(m.language)}`
-											: ''}
-									</p>
-									{#if m.tagline || m.overview}<p
-											class="mt-2 line-clamp-2 text-sm text-paper/85 italic"
-										>
-											“{m.tagline || m.overview}”
-										</p>{/if}
-									{#if isVetoed}
-										<p class="mt-auto pt-3 text-sm text-hex-300">
-											Vetoed. {iPick ? 'Replace it.' : 'Waiting for a replacement.'}
+											class="painterly aspect-[2/3] w-full rounded-[3px] object-cover"
+										/>
+										{#if isVetoed}<img
+												src="/art/graffiti-x.webp"
+												alt=""
+												class="absolute inset-0 m-auto size-3/4 mix-blend-screen"
+											/>{/if}
+									</a>
+									<div class="relative flex min-w-0 flex-1 flex-col">
+										<h2 class="font-display text-lg leading-tight font-bold text-brass-200">
+											{m.title}
+										</h2>
+										<p class="mt-1 text-xs text-paper-dim">
+											{[
+												m.year,
+												runtimeLabel(m.runtime),
+												m.rating ? `★ ${m.rating.toFixed(1)}` : null
+											]
+												.filter(Boolean)
+												.join(' · ')}
 										</p>
-									{:else if r.phase === 'choosing' && !iPick}
-										<div class="mt-auto flex flex-wrap gap-2 pt-3">
-											<form method="POST" action="?/pick" use:enhance={submit} class="flex-1">
-												<input type="hidden" name="movie" value={m.id} />
-												<button class="btn w-full" disabled={busy}>Watch this</button>
-											</form>
-											{#if !r.jokerUsed}
-												<form method="POST" action="?/veto" use:enhance={vetoSubmit}>
+										<p class="mt-1 text-xs text-paper-dim">
+											{m.genres.join(', ')}{m.language && m.language !== 'en'
+												? ` · ${languageName(m.language)}`
+												: ''}
+										</p>
+										{#if m.tagline || m.overview}<p
+												class="mt-2 line-clamp-2 text-sm text-paper/85 italic"
+											>
+												“{m.tagline || m.overview}”
+											</p>{/if}
+										{#if isVetoed}
+											<p class="mt-auto pt-3 text-sm text-hex-300">
+												Vetoed. {iPick ? 'Replace it.' : 'Waiting for a replacement.'}
+											</p>
+										{:else if r.phase === 'choosing' && !iPick}
+											<div class="mt-auto flex flex-wrap gap-2 pt-3">
+												<form method="POST" action="?/pick" use:enhance={submit} class="flex-1">
 													<input type="hidden" name="movie" value={m.id} />
-													<button
-														class="btn-hex py-1.5 pl-1.5"
-														disabled={busy}
-														aria-label="Veto {m.title}"
-													>
-														<img
-															src="/art/joker-art.webp"
-															alt=""
-															class="size-7 rounded-full object-cover object-[50%_30%] shadow-[0_0_12px_rgb(52_211_195/.6)] ring-2 ring-hex-400"
-														/>
-														Veto
-													</button>
+													<button class="btn w-full" disabled={busy}>Watch this</button>
 												</form>
-											{/if}
-										</div>
-									{/if}
-								</div>
-							</article>
+												{#if !r.jokerUsed}
+													<form method="POST" action="?/veto" use:enhance={vetoSubmit}>
+														<input type="hidden" name="movie" value={m.id} />
+														<button
+															class="btn-hex py-1.5 pl-1.5"
+															disabled={busy}
+															aria-label="Veto {m.title}"
+														>
+															<img
+																src="/art/joker-art.webp"
+																alt=""
+																class="size-7 rounded-full object-cover object-[50%_30%] shadow-[0_0_12px_rgb(52_211_195/.6)] ring-2 ring-hex-400"
+															/>
+															Veto
+														</button>
+													</form>
+												{/if}
+											</div>
+										{/if}
+									</div>
+								</article>
+								<div class="back" aria-hidden="true"></div>
+							</div>
 						{/if}
 					{/each}
 				</div>
@@ -460,10 +552,12 @@
 									/>
 								</button>
 							{:else}
-								<span
-									class="h-14 w-10 rounded-[4px] border-2 border-dashed border-brass-400/40"
+								<img
+									src="/art/card-back.webp"
+									alt=""
+									class="h-14 w-10 rounded-[4px] object-cover opacity-35"
 									aria-hidden="true"
-								></span>
+								/>
 							{/if}
 						{/each}
 					</div>

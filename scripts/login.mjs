@@ -6,6 +6,7 @@ import { join } from 'node:path';
 export async function login(page, base, email, outbox = 'data/outbox') {
 	const before = Date.now();
 	await page.goto(`${base}/login`);
+	await page.waitForLoadState('networkidle'); // typing before hydration gets wiped
 	await page.fill('input[name=email]', email);
 	await page.click('button:has-text("Email me")');
 	await page.getByText('Check your email').waitFor();
