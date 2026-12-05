@@ -4,7 +4,7 @@
 	import Row from '#lib/components/Row.svelte';
 	import { runtimeLabel } from '#lib/format.ts';
 	import { nightLine } from '#lib/game/status.ts';
-	import { formatNight } from '#lib/time.ts';
+	import { nightWhen } from '#lib/time.ts';
 	import { tmdbImage } from '#lib/tmdb-images.ts';
 
 	let { data } = $props();
@@ -45,7 +45,7 @@
 			<img
 				src="/art/remote.webp"
 				alt=""
-				class="float absolute -right-3 -bottom-2 w-7 rotate-[25deg] drop-shadow-[0_0_8px_rgb(52_211_195/.7)]"
+				class="float absolute -right-2 -bottom-2 h-7 w-auto drop-shadow-[0_0_8px_rgb(52_211_195/.7)]"
 			/>
 		</span>
 		<p class="ml-2 text-sm text-paper">
@@ -93,14 +93,15 @@
 				</div>
 			{/if}
 			<p class="font-hand text-hex-300">
-				{formatNight(next.startsAt, next.hasTime)} · with {next.other?.name ?? 'a former friend'}
+				{nightWhen(next)}{next.genre ? ` · ${next.genre}` : ''} · with {next.other?.name ??
+					'a former friend'}
 			</p>
 			<h1 class="mt-1 font-display text-3xl leading-tight font-black text-paper sm:text-5xl">
 				{next.pick ? next.pick.title : line(next)}
 			</h1>
 			{#if next.pick}
 				<p class="mt-1 text-paper-dim">
-					{next.past ? 'Did you watch it?' : 'Tonight’s pick'}
+					{next.past ? 'Did you watch it?' : next.undated ? 'Up next' : 'Tonight’s pick'}
 				</p>
 			{:else}
 				<div class="mt-5">
@@ -222,7 +223,8 @@
 						{/if}
 						<div class="min-w-0 flex-1">
 							<p class="text-xs font-semibold tracking-wide text-brass-200 uppercase">
-								{formatNight(n.startsAt, n.hasTime)} · with {n.other?.name ?? 'a former friend'}
+								{nightWhen(n)}{n.genre ? ` · ${n.genre}` : ''} · with {n.other?.name ??
+									'a former friend'}
 							</p>
 							<p class={['truncate', yourMove(n) ? 'font-semibold text-paper' : 'text-paper-dim']}>
 								{line(n)}

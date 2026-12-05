@@ -16,7 +16,8 @@ export const load = ({ locals }) => {
 			n: notification,
 			actorName: actor.name,
 			startsAt: night.startsAt,
-			hasTime: night.hasTime
+			hasTime: night.hasTime,
+			undated: night.undated
 		})
 		.from(notification)
 		.leftJoin(actor, eq(actor.id, notification.actorId))
@@ -36,7 +37,7 @@ export const load = ({ locals }) => {
 
 	const now = Date.now();
 	return {
-		items: rows.map(({ n, actorName, startsAt, hasTime }) => ({
+		items: rows.map(({ n, actorName, startsAt, hasTime, undated }) => ({
 			id: n.id,
 			createdAt: n.createdAt,
 			// Marked read on this visit; stays highlighted for a few minutes so the reload after the ping keeps it.
@@ -44,7 +45,7 @@ export const load = ({ locals }) => {
 			...describe({
 				type: n.type,
 				actorName,
-				nightLabel: startsAt ? formatNight(startsAt, !!hasTime) : null,
+				nightLabel: startsAt && !undated ? formatNight(startsAt, !!hasTime) : null,
 				nightId: n.nightId,
 				data: n.data
 			})

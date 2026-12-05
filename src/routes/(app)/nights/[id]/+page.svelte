@@ -9,7 +9,7 @@
 	import { applyFilters, filterOptions } from '#lib/filters.ts';
 	import { languageName, runtimeLabel } from '#lib/format.ts';
 	import { HAND_SIZE } from '#lib/game/rules.ts';
-	import { formatNight } from '#lib/time.ts';
+	import { nightWhen } from '#lib/time.ts';
 	import { tmdbImage } from '#lib/tmdb-images.ts';
 
 	let { data, form } = $props();
@@ -23,7 +23,7 @@
 	const otherName = $derived(other?.name ?? 'Your friend');
 	const iPick = $derived(n.pickerId === me);
 	const isOpen = $derived(n.status === 'invited' || n.status === 'accepted');
-	const when = $derived(formatNight(n.startsAt, n.hasTime));
+	const when = $derived(nightWhen(n));
 	const movieOf = (id: string | number | null) => (id === null ? null : data.table[Number(id)]);
 	const pickMovie = $derived(movieOf(r.pick));
 	const vetoedMovie = $derived(movieOf(r.jokered));
@@ -165,7 +165,9 @@
 		<div class="relative px-4 pt-6 pb-5 sm:px-8">
 			<a href="/" class="text-xs text-paper-dim hover:text-paper">‹ Home</a>
 			<p class="mt-2 font-hand text-hex-300">{when}</p>
-			<h1 class="heading text-2xl sm:text-3xl">Movie night with {otherName}</h1>
+			<h1 class="heading text-2xl sm:text-3xl">
+				{n.genre ? `${n.genre} night` : 'Movie night'} with {otherName}
+			</h1>
 			{#if picker && n.status !== 'declined' && n.status !== 'expired'}
 				<div class="mt-4 flex flex-wrap items-center gap-2 text-sm text-paper-dim">
 					<span class="relative mr-2">
@@ -173,7 +175,7 @@
 						<img
 							src="/art/remote.webp"
 							alt=""
-							class="float absolute -right-3 -bottom-2 w-7 rotate-[25deg] drop-shadow-[0_0_8px_rgb(52_211_195/.7)]"
+							class="float absolute -right-2 -bottom-2 h-7 w-auto drop-shadow-[0_0_8px_rgb(52_211_195/.7)]"
 						/>
 					</span>
 					<span>
@@ -208,7 +210,7 @@
 				<img
 					src="/art/remote.webp"
 					alt=""
-					class="float pointer-events-none absolute -top-4 -right-6 w-32 rotate-[20deg] opacity-90 drop-shadow-[0_0_24px_rgb(52_211_195/.45)]"
+					class="float pointer-events-none absolute -top-3 -right-3 h-36 w-auto opacity-90 drop-shadow-[0_0_24px_rgb(52_211_195/.45)]"
 				/>
 				{#if n.createdBy === me}
 					<p class="relative pr-20 font-hand text-xl text-paper-dim">
@@ -216,7 +218,9 @@
 					</p>
 				{:else}
 					<p class="relative font-hand text-hex-300">You’re invited</p>
-					<h2 class="relative pr-20 heading text-2xl">{otherName} wants a movie night</h2>
+					<h2 class="relative pr-20 heading text-2xl">
+						{otherName} wants {n.genre ? `a ${n.genre} night` : 'a movie night'}
+					</h2>
 					<p class="mt-1 text-paper-dim">
 						{when}. {picker?.id === me
 							? 'You pick the movies.'
@@ -472,10 +476,19 @@
 				aria-label="Filters"
 				onsubmit={(e) => e.preventDefault()}
 			>
-				<select class="input w-auto py-1.5 text-sm" bind:value={filters.genre} aria-label="Genre">
-					<option value="">All genres</option>
-					{#each options.genres as g (g)}<option value={g}>{g}</option>{/each}
-				</select>
+				{#if n.genre}
+					<!-- The server already limits the list to the theme; other genres here would only confuse. -->
+					<span
+						class="rounded-full bg-hex-500/15 px-3 py-1.5 text-sm text-hex-200 ring-1 ring-hex-400/40"
+					>
+						{n.genre} only
+					</span>
+				{:else}
+					<select class="input w-auto py-1.5 text-sm" bind:value={filters.genre} aria-label="Genre">
+						<option value="">All genres</option>
+						{#each options.genres as g (g)}<option value={g}>{g}</option>{/each}
+					</select>
+				{/if}
 				<select
 					class="input w-auto py-1.5 text-sm"
 					bind:value={filters.maxRuntime}

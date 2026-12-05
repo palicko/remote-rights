@@ -101,7 +101,8 @@ export function expireStale(now = new Date()) {
 	const stale = db
 		.select({ id: night.id, startsAt: night.startsAt })
 		.from(night)
-		.where(eq(night.status, 'invited'))
+		// Undated invites have no day to run out on.
+		.where(and(eq(night.status, 'invited'), eq(night.undated, false)))
 		.all()
 		.filter((n) => inviteExpired(n.startsAt, now))
 		.map((n) => n.id);
@@ -150,7 +151,21 @@ export function poolFor(n: Night, pickerId: string, otherId: string | null) {
 	);
 	const locked = lockedIds(others);
 	const friendSeen = otherId ? seenIds(otherId) : new Set<number>();
-	return { watchlist: watchlistOf(pickerId), locked, friendSeen };
+	const list = watchlistOf(pickerId);
+	// A themed night deals only its genre: hand picks, random draws and Joker replacements all come from here.
+	const watchlist = n.genre ? list.filter((m) => m.genres.includes(n.genre!)) : list;
+	return { watchlist, locked, friendSeen };
+}
+
+/** A themed night needs a full hand of that genre on the picker's watchlist. */
+function checkTheme(genre: string | null, pickerId: string) {
+	if (!genre) return;
+	const count = watchlistOf(pickerId).filter((m) => m.genres.includes(genre)).length;
+	if (count < HAND_SIZE) {
+		throw new NightError(
+			`${nameOf(pickerId)} has only ${count} ${genre} movie${count === 1 ? '' : 's'} on their watchlist. A ${genre} night needs ${HAND_SIZE}.`
+		);
+	}
 }
 
 export function pickerNote(n: Night): string | null {
@@ -158,15 +173,8 @@ export function pickerNote(n: Night): string | null {
 	return `${nameOf(n.pickerId)} is the picker, but it was ${nameOf(n.suggestedPickerId)}'s turn.`;
 }
 
-export function createNight(
-	creatorId: string,
-	input: { friendId: string; date: string; time?: string; pickerId: string },
-	now = new Date()
-): string {
-	const { friendId, date, pickerId } = input;
-	const time = input.time || undefined;
-	if (!areFriends(creatorId, friendId))
-		throw new NightError('You can only plan nights with friends.');
+/** Validates a date (and optional time) in the app zone; returns the UTC start. */
+function schedule(date: string, time: string | undefined, now: Date): Date {
 	if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new NightError('Pick a date.');
 	if (time && !/^\d{2}:\d{2}$/.test(time)) throw new NightError('That time doesn’t look right.');
 	if (date < dateInZone(now, APP_TIMEZONE)) throw new NightError('That date has passed.');
@@ -176,7 +184,31 @@ export function createNight(
 		throw new NightError('That date or time doesn’t exist.');
 	}
 	if (time && startsAt < now) throw new NightError('That time has passed.');
+	return startsAt;
+}
+
+export function createNight(
+	creatorId: string,
+	input: {
+		friendId: string;
+		/** Omitted for an undated "next movie night". */
+		date?: string;
+		time?: string;
+		pickerId: string;
+		genre?: string;
+	},
+	now = new Date()
+): string {
+	const { friendId, pickerId } = input;
+	const genre = input.genre || null;
+	if (!areFriends(creatorId, friendId))
+		throw new NightError('You can only plan nights with friends.');
 	if (pickerId !== creatorId && pickerId !== friendId) throw new NightError('Choose who picks.');
+	// Only an absent date means undated; a blank one is a form missing its date.
+	const when = input.date !== undefined ? schedule(input.date, input.time || undefined, now) : null;
+	checkTheme(genre, pickerId);
+	// Undated: the creation time stands in, so hasStarted and the picker history order just work.
+	const startsAt = when ?? now;
 
 	const members: [string, string] = [creatorId, friendId];
 	const suggested = suggestPicker(members, creatorId, pairNights(creatorId, friendId), startsAt);
@@ -186,7 +218,9 @@ export function createNight(
 			.values({
 				createdBy: creatorId,
 				startsAt,
-				hasTime: !!time,
+				hasTime: !!input.time && !!when,
+				undated: !when,
+				genre,
 				pickerId,
 				suggestedPickerId: suggested,
 				round: newRound()
@@ -224,6 +258,7 @@ export function changePicker(nightId: string, userId: string, pickerId: string) 
 		throw new NightError('The picker is fixed once movies are dealt.');
 	if (!members.includes(pickerId)) throw new NightError('Choose who picks.');
 	if (pickerId === n.pickerId) return;
+	checkTheme(n.genre, pickerId);
 	save(n, members, { pickerId });
 	tell(members, userId, 'picker_changed', n.id, { picker: nameOf(pickerId) });
 }

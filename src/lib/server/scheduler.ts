@@ -12,7 +12,10 @@ export function tick(now = new Date()) {
 	const due = db
 		.select()
 		.from(night)
-		.where(and(eq(night.status, 'accepted'), isNull(night.reminderSentAt)))
+		// Undated nights have no day to remind about; they get marked watched whenever it happens.
+		.where(
+			and(eq(night.status, 'accepted'), isNull(night.reminderSentAt), eq(night.undated, false))
+		)
 		.all()
 		// Without a pick there's nothing to mark watched; those nights only get cancelled.
 		.filter((n) => n.round.pick && now >= reminderAt(n.startsAt));

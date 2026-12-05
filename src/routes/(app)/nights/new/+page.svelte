@@ -3,6 +3,7 @@
 	import { enhance } from '$app/forms';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import { lastNight, suggestPicker } from '#lib/game/picker.ts';
+	import { HAND_SIZE } from '#lib/game/rules.ts';
 	import { zonedToUtc } from '#lib/time.ts';
 
 	let { data, form } = $props();
@@ -11,6 +12,8 @@
 	let friendId = $state(untrack(() => data.friend ?? data.friends[0]?.id ?? ''));
 	let date = $state(untrack(() => (data.date && data.date >= data.today ? data.date : data.today)));
 	let time = $state('');
+	let undated = $state(false);
+	let genre = $state('');
 	/** Null follows the suggestion; set once the person picks someone themselves. */
 	let chosen = $state<string | null>(null);
 	let busy = $state(false);
@@ -19,7 +22,7 @@
 	const people = $derived(friend ? [data.me, friend] : [data.me]);
 	const nameOf = (id: string | null | undefined) =>
 		people.find((p) => p.id === id)?.name ?? 'Someone';
-	const startsAt = $derived(date ? zonedToUtc(date, time || '00:00') : new Date());
+	const startsAt = $derived(!undated && date ? zonedToUtc(date, time || '00:00') : new Date());
 	const history = $derived(data.history[friendId] ?? []);
 	const members = $derived<[string, string]>([data.me.id, friendId]);
 	const suggested = $derived(
@@ -27,6 +30,11 @@
 	);
 	const last = $derived(friend ? lastNight(members, history, startsAt) : undefined);
 	const picker = $derived(chosen ?? suggested);
+	const pickerGenres = $derived(
+		Object.entries(data.genres[picker] ?? {}).sort((a, b) => a[0].localeCompare(b[0]))
+	);
+	// A disabled <option> isn't submitted, so a theme the picker can't fill would silently vanish.
+	const themeShort = $derived(!!genre && (data.genres[picker]?.[genre] ?? 0) < HAND_SIZE);
 	const reason = $derived(
 		last
 			? `Last time ${nameOf(last.pickerId)} picked, so it’s ${nameOf(suggested)}’s turn.`
@@ -80,26 +88,35 @@
 				</div>
 			</fieldset>
 
-			<div class="grid grid-cols-2 gap-3">
-				<div>
-					<label class="label" for="date">Date</label>
-					<input
-						id="date"
-						name="date"
-						type="date"
-						required
-						min={data.today}
-						bind:value={date}
-						class="input"
-					/>
-				</div>
-				<div>
-					<label class="label" for="time">
-						Time <span class="text-paper-dim normal-case">(optional)</span>
-					</label>
-					<input id="time" name="time" type="time" bind:value={time} class="input" />
-				</div>
-			</div>
+			<fieldset>
+				<legend class="label">When</legend>
+				<label class="mb-3 flex cursor-pointer items-center gap-2 text-sm">
+					<input type="checkbox" name="undated" bind:checked={undated} class="accent-ember-500" />
+					No date yet: just our next movie night
+				</label>
+				{#if !undated}
+					<div class="grid grid-cols-2 gap-3">
+						<div>
+							<label class="label" for="date">Date</label>
+							<input
+								id="date"
+								name="date"
+								type="date"
+								required
+								min={data.today}
+								bind:value={date}
+								class="input"
+							/>
+						</div>
+						<div>
+							<label class="label" for="time">
+								Time <span class="text-paper-dim normal-case">(optional)</span>
+							</label>
+							<input id="time" name="time" type="time" bind:value={time} class="input" />
+						</div>
+					</div>
+				{/if}
+			</fieldset>
 
 			<fieldset>
 				<legend class="label">Who picks?</legend>
@@ -138,8 +155,32 @@
 				{/if}
 			</fieldset>
 
+			<div>
+				<label class="label" for="genre">
+					Theme <span class="text-paper-dim normal-case">(optional)</span>
+				</label>
+				<select id="genre" name="genre" bind:value={genre} class="input">
+					<option value="">Any movie</option>
+					{#each pickerGenres as [g, count] (g)}
+						<option value={g} disabled={count < HAND_SIZE}>
+							{g} night ({count} on {picker === data.me.id ? 'your' : `${nameOf(picker)}’s`} list)
+						</option>
+					{/each}
+				</select>
+				{#if themeShort}
+					<p class="mt-2 text-sm text-ember-300" role="status">
+						{nameOf(picker)} needs at least {HAND_SIZE}
+						{genre} movies to deal this night.
+					</p>
+				{:else if genre}
+					<p class="mt-2 text-sm text-hex-300">
+						Only {genre} movies can be dealt, random included.
+					</p>
+				{/if}
+			</div>
+
 			{#if form?.message}<p class="text-sm text-ember-300" role="alert">{form.message}</p>{/if}
-			<button class="btn w-full py-3" disabled={busy}>
+			<button class="btn w-full py-3" disabled={busy || themeShort}>
 				{busy ? 'Sending…' : `Invite ${friend?.name ?? ''}`}
 			</button>
 		</form>

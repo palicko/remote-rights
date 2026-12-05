@@ -2,6 +2,7 @@
 	import PosterTile from '#lib/components/PosterTile.svelte';
 	import Row from '#lib/components/Row.svelte';
 	import TmdbCredit from '#lib/components/TmdbCredit.svelte';
+	import { SORTS } from '#lib/filters.ts';
 	import { languageName, runtimeLabel } from '#lib/format.ts';
 	import { tmdbImage } from '#lib/tmdb-images.ts';
 
@@ -148,26 +149,61 @@
 					</option>{/each}
 			</select>
 		</label>
+		<label class="min-w-32 flex-1 sm:flex-none">
+			<span class="label">Sort</span>
+			<select name="sort" class="input py-2" onchange={submit}>
+				{#each Object.entries(SORTS) as [value, label] (value)}
+					<option {value} selected={data.sort === value}>{label}</option>
+				{/each}
+			</select>
+		</label>
 		<noscript><button class="btn-ghost">Filter</button></noscript>
-		{#if data.filtered}<a href="/watchlist" class="pb-2.5 text-sm text-hex-300 underline">
-				Clear
+		{#if data.listing}<a href="/watchlist" class="pb-2.5 text-sm text-hex-300 underline">
+				Back to shelves
+			</a>{:else}<a href="/watchlist?sort=added" class="pb-2.5 text-sm text-hex-300 underline">
+				All {data.count} movies
 			</a>{/if}
 	</form>
 
-	{#if data.filtered}
-		<section class="mt-6 px-4 sm:px-8" aria-label="Filtered watchlist">
+	{#if data.listing}
+		<section class="mt-6 px-4 sm:px-8" aria-label="All movies">
 			<h2 class="heading text-lg">
-				{data.filtered.length}
-				{data.filtered.length === 1 ? 'match' : 'matches'}
+				{data.listing.length}
+				{data.listing.length === 1 ? 'movie' : 'movies'}
 			</h2>
-			{#if data.filtered.length}
-				<div class="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-6">
-					{#each data.filtered as m (m.id)}<PosterTile
-							movie={m}
-							href="/movie/{m.id}"
-							size="lg"
-						/>{/each}
-				</div>
+			{#if data.listing.length}
+				<ol class="mt-2 divide-y divide-ink-700">
+					{#each data.listing as m (m.id)}
+						<li>
+							<a href="/movie/{m.id}" class="group flex items-center gap-3 py-2.5">
+								<span class="w-12 shrink-0 rounded-[4px] p-[2px] brass">
+									<img
+										src={tmdbImage(m.posterPath, 'w92')}
+										alt=""
+										loading="lazy"
+										class="painterly aspect-[2/3] w-full rounded-[2px] object-cover"
+									/>
+								</span>
+								<span class="min-w-0 flex-1">
+									<span class="block truncate font-medium group-hover:text-brass-200">
+										{#if m.favorite}<span class="text-ember-300" aria-label="Favorite">♥</span>{/if}
+										{m.title}
+									</span>
+									<span class="block truncate text-xs text-paper-dim">
+										{[m.year, runtimeLabel(m.runtime), m.genres.slice(0, 2).join(', ')]
+											.filter(Boolean)
+											.join(' · ')}
+									</span>
+								</span>
+								{#if m.rating}
+									<span class="shrink-0 text-sm font-semibold text-brass-200 tabular-nums">
+										★ {m.rating.toFixed(1)}
+									</span>
+								{/if}
+							</a>
+						</li>
+					{/each}
+				</ol>
 			{:else}
 				<p class="mt-2 text-sm text-paper-dim">Nothing on your watchlist fits these filters.</p>
 			{/if}

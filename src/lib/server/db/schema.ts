@@ -189,6 +189,10 @@ export const night = sqliteTable(
 		/** UTC. Date-only nights start at 00:00 in the app time zone. */
 		startsAt: ts('starts_at').notNull(),
 		hasTime: bool('has_time').notNull(),
+		/** "Our next movie night": no date. startsAt holds the creation time so ordering still works. */
+		undated: bool('undated').notNull().default(false),
+		/** Theme: only movies of this TMDB genre can be dealt. */
+		genre: text('genre'),
 		pickerId: text('picker_id').references(() => user.id, { onDelete: 'set null' }),
 		suggestedPickerId: text('suggested_picker_id').references(() => user.id, {
 			onDelete: 'set null'

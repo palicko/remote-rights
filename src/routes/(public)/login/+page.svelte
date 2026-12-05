@@ -19,7 +19,7 @@
 		<img
 			src="/art/remote.webp"
 			alt=""
-			class="float -mb-2 -ml-4 w-32 -rotate-12 drop-shadow-[0_0_30px_rgb(52_211_195/.45)]"
+			class="float mb-3 h-28 w-auto drop-shadow-[0_0_30px_rgb(52_211_195/.45)]"
 		/>
 		<h1 class="font-display text-4xl font-black tracking-wide text-brass-300">Remote Rights</h1>
 		<p class="mt-2 text-paper-dim">

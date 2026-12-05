@@ -42,7 +42,7 @@ async function push(
 	const msg = describe({
 		type: n.type,
 		actorName: actor?.name ?? null,
-		nightLabel: night ? formatNight(night.startsAt, night.hasTime) : null,
+		nightLabel: night && !night.undated ? formatNight(night.startsAt, night.hasTime) : null,
 		nightId: n.nightId ?? null,
 		data: n.data ?? null
 	});

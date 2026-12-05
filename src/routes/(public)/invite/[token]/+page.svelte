@@ -29,7 +29,7 @@
 			<img
 				src="/art/remote.webp"
 				alt=""
-				class="float -my-4 -ml-3 w-20 -rotate-12 drop-shadow-[0_0_24px_rgb(52_211_195/.45)]"
+				class="float -my-3 h-14 w-auto drop-shadow-[0_0_24px_rgb(52_211_195/.45)]"
 			/>
 			Remote Rights
 		</p>

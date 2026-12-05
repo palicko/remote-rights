@@ -13,7 +13,7 @@ export const load = ({ locals }) => {
 	const now = new Date();
 	const open = nightsOf(me)
 		.filter((n) => n.status === 'invited' || n.status === 'accepted')
-		.sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
+		.sort((a, b) => +a.undated - +b.undated || a.startsAt.getTime() - b.startsAt.getTime());
 
 	const otherIds = new Map(open.map((n) => [n.id, membersOf(n.id).find((m) => m !== me) ?? null]));
 	const ids = [...new Set([...otherIds.values()].filter((v): v is string => !!v))];
@@ -35,11 +35,13 @@ export const load = ({ locals }) => {
 			id: n.id,
 			startsAt: n.startsAt,
 			hasTime: n.hasTime,
+			undated: n.undated,
+			genre: n.genre,
 			status: n.status,
 			phase: n.round.phase,
 			iPick: n.pickerId === me,
 			iCreated: n.createdBy === me,
-			past: now >= endOfNightDay(n.startsAt),
+			past: !n.undated && now >= endOfNightDay(n.startsAt),
 			other: people[otherIds.get(n.id) ?? ''] ?? null,
 			pick: pick
 				? {

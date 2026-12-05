@@ -63,6 +63,10 @@ export function formatNight(startsAt: Date, hasTime: boolean, zone = APP_TIMEZON
 	return hasTime ? `${day} · ${timeInZone(startsAt, zone)}` : day;
 }
 
+/** formatNight, or "Next movie night" for an undated one. */
+export const nightWhen = (n: { startsAt: Date; hasTime: boolean; undated: boolean }) =>
+	n.undated ? 'Next movie night' : formatNight(n.startsAt, n.hasTime);
+
 /** Midnight that ends the night's calendar day, in UTC. */
 export function endOfNightDay(startsAt: Date, zone = APP_TIMEZONE): Date {
 	const [y, m, d] = dateInZone(startsAt, zone).split('-').map(Number);

@@ -64,6 +64,8 @@ export const load = ({ params, locals }) => {
 			status: n.status,
 			startsAt: n.startsAt,
 			hasTime: n.hasTime,
+			undated: n.undated,
+			genre: n.genre,
 			mode: n.mode,
 			round: r,
 			pickerId: n.pickerId,
