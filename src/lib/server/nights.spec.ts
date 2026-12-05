@@ -72,6 +72,11 @@ describe('undated nights', () => {
 		const n = get(id);
 		expect(n.undated).toBe(true);
 		expect(n.startsAt).toEqual(created);
+		// The friend still hears about it, just without a date.
+		const invite = db.select().from(schema.notification).all();
+		expect(
+			invite.some((x) => x.userId === B && x.nightId === id && x.type === 'night_invite')
+		).toBe(true);
 		nights.expireStale(new Date('2027-01-01T00:00:00Z'));
 		expect(get(id).status).toBe('invited');
 		nights.cancelNight(id, A);

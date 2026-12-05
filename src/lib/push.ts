@@ -42,13 +42,26 @@ export async function subscribe(): Promise<PushState> {
 			userVisibleOnly: true,
 			applicationServerKey: keyBytes(VAPID_PUBLIC_KEY!)
 		}));
+	await save(sub);
+	return 'on';
+}
+
+async function save(sub: PushSubscription) {
 	const res = await fetch('/api/push', {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify(sub.toJSON())
 	});
 	if (!res.ok) throw new Error('Could not save the subscription.');
-	return 'on';
+}
+
+/**
+ * Re-sends this device's subscription (the server upserts it). Heals a save that failed after the
+ * browser subscribed, and moves the device to whoever is signed in now.
+ */
+export async function resync() {
+	const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+	if (sub) await save(sub);
 }
 
 export async function unsubscribe(): Promise<PushState> {

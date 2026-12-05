@@ -4,6 +4,7 @@
 	import { page } from '$app/state';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import MovieSheet from '#lib/components/MovieSheet.svelte';
+	import PushNudge from '#lib/components/PushNudge.svelte';
 
 	let { data, children } = $props();
 
@@ -115,6 +116,8 @@
 	</header>
 
 	<main class="mx-auto max-w-6xl">
+		<!-- Settings has the full toggle; welcome comes first for new accounts. -->
+		{#if page.url.pathname !== '/settings' && page.url.pathname !== '/welcome'}<PushNudge />{/if}
 		{@render children()}
 	</main>
 
