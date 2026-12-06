@@ -6,7 +6,8 @@
 	import Avatar from '#lib/components/Avatar.svelte';
 	import PosterTile from '#lib/components/PosterTile.svelte';
 	import Row from '#lib/components/Row.svelte';
-	import { applyFilters, filterOptions } from '#lib/filters.ts';
+	import { applyFilters, filterOptions, SORTS, sortMovies, type Sort } from '#lib/filters.ts';
+	import MovieListItem from '#lib/components/MovieListItem.svelte';
 	import { languageName, runtimeLabel } from '#lib/format.ts';
 	import { HAND_SIZE } from '#lib/game/rules.ts';
 	import { nightWhen } from '#lib/time.ts';
@@ -44,7 +45,10 @@
 	const kept = $derived(r.hand.filter((id) => id !== r.jokered).map(Number));
 	const slots = $derived(r.phase === 'replacing' ? [...kept, ...tray] : tray);
 
-	let filters = $state({ genre: '', maxRuntime: '', lang: '', minYear: '' });
+	let filters = $state({ genre: '', maxRuntime: '', lang: '', minYear: '', maxYear: '' });
+	let sort = $state<Sort>('added');
+	// Shelves scroll sideways, which gets slow on a long watchlist; the list shows everything at once.
+	let listView = $state(false);
 	const all = $derived(data.rows?.watchlist ?? []);
 	// A movie can leave the watchlist mid-deal (Seen it / Remove in the details sheet); drop it from
 	// the tray too, or it would sit there unremovable and the deal would be rejected.
@@ -58,9 +62,11 @@
 			genre: filters.genre || undefined,
 			maxRuntime: Number(filters.maxRuntime) || undefined,
 			language: filters.lang || undefined,
-			minYear: Number(filters.minYear) || undefined
+			minYear: Number(filters.minYear) || undefined,
+			maxYear: Number(filters.maxYear) || undefined
 		})
 	);
+	const listed = $derived(listView ? sortMovies(shown, sort) : []);
 	const locked = $derived(new Set(data.rows?.locked ?? []));
 	const seen = $derived(new Set(data.rows?.friendSeen ?? []));
 	const outTonight = $derived(
@@ -495,9 +501,9 @@
 					aria-label="Runtime"
 				>
 					<option value="">Any length</option>
-					<option value="100">Under 1h 40m</option>
-					<option value="120">Under 2h</option>
-					<option value="150">Under 2h 30m</option>
+					{#each [90, 120, 150, 180] as m (m)}<option value={String(m)}>
+							Up to {runtimeLabel(m)}
+						</option>{/each}
 				</select>
 				<select class="input w-auto py-1.5 text-sm" bind:value={filters.lang} aria-label="Language">
 					<option value="">Any language</option>
@@ -512,32 +518,85 @@
 					bind:value={filters.minYear}
 					aria-label="From year"
 				/>
+				<input
+					class="input w-28 py-1.5 text-sm"
+					type="number"
+					min="1900"
+					max="2100"
+					placeholder="To year"
+					bind:value={filters.maxYear}
+					aria-label="To year"
+				/>
+				{#if listView}
+					<select class="input w-auto py-1.5 text-sm" bind:value={sort} aria-label="Sort">
+						{#each Object.entries(SORTS) as [value, label] (value)}
+							<option {value}>{label}</option>
+						{/each}
+					</select>
+				{/if}
+				{#if all.length}
+					<button
+						type="button"
+						class="text-sm text-hex-300 underline"
+						onclick={() => (listView = !listView)}
+					>
+						{listView ? 'Back to shelves' : `All ${all.length} movies`}
+					</button>
+				{/if}
 			</form>
 			{#if !all.length}
 				<p class="mt-6 px-4 text-paper-dim sm:px-8">
 					Your watchlist is empty. <a href="/search" class="text-hex-300 underline">Add movies</a> first.
 				</p>
+			{:else if listView}
+				<section class="mt-6 px-4 sm:px-8" aria-label="All movies">
+					<h2 class="heading text-lg">
+						{listed.length}
+						{listed.length === 1 ? 'movie' : 'movies'}
+					</h2>
+					{#if listed.length}
+						<ol class="mt-2 divide-y divide-ink-700">
+							{#each listed as m (m.id)}
+								<MovieListItem
+									movie={m}
+									status={tray.includes(m.id)
+										? 'chosen'
+										: m.id === Number(r.jokered)
+											? 'vetoed'
+											: null}
+									note={noteFor(m.id)}
+									disabled={locked.has(m.id) || outTonight.has(m.id)}
+									onclick={() => toggle(m.id)}
+									detailsHref="/movie/{m.id}"
+								/>
+							{/each}
+						</ol>
+					{:else}
+						<p class="mt-2 text-sm text-paper-dim">Nothing on your watchlist fits these filters.</p>
+					{/if}
+				</section>
+			{:else}
+				{#each [{ title: 'Favorites', movies: shown.filter((m) => m.favorite) }, { title: 'Your watchlist', movies: shown }] as row (row.title)}
+					{#if row.movies.length}
+						<Row title={row.title}>
+							{#each row.movies as m (m.id)}
+								<PosterTile
+									movie={m}
+									status={tray.includes(m.id)
+										? 'chosen'
+										: m.id === Number(r.jokered)
+											? 'vetoed'
+											: null}
+									note={noteFor(m.id)}
+									disabled={locked.has(m.id) || outTonight.has(m.id)}
+									onclick={() => toggle(m.id)}
+									detailsHref="/movie/{m.id}"
+								/>
+							{/each}
+						</Row>
+					{/if}
+				{/each}
 			{/if}
-			{#each [{ title: 'Favorites', movies: shown.filter((m) => m.favorite) }, { title: 'Your watchlist', movies: shown }] as row (row.title)}
-				{#if row.movies.length}
-					<Row title={row.title}>
-						{#each row.movies as m (m.id)}
-							<PosterTile
-								movie={m}
-								status={tray.includes(m.id)
-									? 'chosen'
-									: m.id === Number(r.jokered)
-										? 'vetoed'
-										: null}
-								note={noteFor(m.id)}
-								disabled={locked.has(m.id) || outTonight.has(m.id)}
-								onclick={() => toggle(m.id)}
-								detailsHref="/movie/{m.id}"
-							/>
-						{/each}
-					</Row>
-				{/if}
-			{/each}
 		{/if}
 
 		{#if data.rows}
@@ -595,6 +654,7 @@
 									<input type="hidden" name="maxRuntime" value={filters.maxRuntime} />
 									<input type="hidden" name="lang" value={filters.lang} />
 									<input type="hidden" name="minYear" value={filters.minYear} />
+									<input type="hidden" name="maxYear" value={filters.maxYear} />
 								{/if}
 								<button class="btn-hex" disabled={busy}>✦ Shuffle {need}</button>
 							</form>

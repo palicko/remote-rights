@@ -1,4 +1,5 @@
 <script lang="ts">
+	import MovieListItem from '#lib/components/MovieListItem.svelte';
 	import PosterTile from '#lib/components/PosterTile.svelte';
 	import Row from '#lib/components/Row.svelte';
 	import TmdbCredit from '#lib/components/TmdbCredit.svelte';
@@ -173,36 +174,7 @@
 			</h2>
 			{#if data.listing.length}
 				<ol class="mt-2 divide-y divide-ink-700">
-					{#each data.listing as m (m.id)}
-						<li>
-							<a href="/movie/{m.id}" class="group flex items-center gap-3 py-2.5">
-								<span class="w-12 shrink-0 rounded-[4px] p-[2px] brass">
-									<img
-										src={tmdbImage(m.posterPath, 'w92')}
-										alt=""
-										loading="lazy"
-										class="painterly aspect-[2/3] w-full rounded-[2px] object-cover"
-									/>
-								</span>
-								<span class="min-w-0 flex-1">
-									<span class="block truncate font-medium group-hover:text-brass-200">
-										{#if m.favorite}<span class="text-ember-300" aria-label="Favorite">♥</span>{/if}
-										{m.title}
-									</span>
-									<span class="block truncate text-xs text-paper-dim">
-										{[m.year, runtimeLabel(m.runtime), m.genres.slice(0, 2).join(', ')]
-											.filter(Boolean)
-											.join(' · ')}
-									</span>
-								</span>
-								{#if m.rating}
-									<span class="shrink-0 text-sm font-semibold text-brass-200 tabular-nums">
-										★ {m.rating.toFixed(1)}
-									</span>
-								{/if}
-							</a>
-						</li>
-					{/each}
+					{#each data.listing as m (m.id)}<MovieListItem movie={m} href="/movie/{m.id}" />{/each}
 				</ol>
 			{:else}
 				<p class="mt-2 text-sm text-paper-dim">Nothing on your watchlist fits these filters.</p>
