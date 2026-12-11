@@ -31,11 +31,16 @@ export const load = async ({ locals, url }) => {
 	const me = locals.user!.id;
 	const mine = watchlistIds(me);
 	const seen = seenIds(me);
+	const unseen = !q && url.searchParams.has('unseen');
+	// shortcut: hides seen movies per TMDB page, so pages can come out short or empty; fill pages from the next ones if heavy raters complain.
+	const shown = unseen ? results.filter((r) => !seen.has(r.id)) : results;
 	return {
 		q,
 		message,
-		browse: q ? null : { filters, sort, page, totalPages },
-		results: results.map((r) => ({ ...r, inWatchlist: mine.has(r.id), seen: seen.has(r.id) }))
+		browse: q
+			? null
+			: { filters, sort, page, totalPages, unseen, hidden: results.length - shown.length },
+		results: shown.map((r) => ({ ...r, inWatchlist: mine.has(r.id), seen: seen.has(r.id) }))
 	};
 };
 

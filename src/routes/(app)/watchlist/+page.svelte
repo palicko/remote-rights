@@ -67,7 +67,7 @@
 
 <div class="flex flex-wrap items-center gap-2 px-4 pt-6 sm:px-8">
 	<h1 class={['mr-auto heading text-2xl', hero && 'sr-only']}>Your watchlist</h1>
-	<a href="/search" class="btn-ghost">Search TMDB</a>
+	<a href="/search" class="btn-ghost">Browse TMDB</a>
 	<a href="/watchlist/import" class="btn-ghost">Import from IMDb</a>
 	<a href="/history" class="btn-ghost">Watched</a>
 </div>
@@ -77,10 +77,10 @@
 		<img src="/art/graffiti-star.webp" alt="" class="mx-auto size-20 mix-blend-screen" />
 		<h2 class="mt-2 heading text-xl">Nothing here yet</h2>
 		<p class="mt-2 text-sm text-paper-dim">
-			Search for movies you want to watch, or bring your IMDb watchlist along.
+			Browse for movies you want to watch, or bring your IMDb watchlist along.
 		</p>
 		<div class="mt-5 flex flex-wrap justify-center gap-2">
-			<a href="/search" class="btn">Search movies</a>
+			<a href="/search" class="btn">Browse movies</a>
 			<a href="/watchlist/import" class="btn-hex">Import a CSV</a>
 		</div>
 	</div>

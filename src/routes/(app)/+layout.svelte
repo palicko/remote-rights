@@ -13,7 +13,7 @@
 		{ href: '/watchlist', label: 'Watchlist', icon: 'M5 3h14v18l-7-4-7 4z' },
 		{
 			href: '/search',
-			label: 'Search',
+			label: 'Browse',
 			icon: 'M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15zM16 16l5 5'
 		},
 		{

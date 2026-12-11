@@ -28,7 +28,7 @@
 	};
 </script>
 
-<svelte:head><title>{data.q ? `${data.q} · ` : ''}Search · Remote Rights</title></svelte:head>
+<svelte:head><title>{data.q ? `${data.q} · ` : ''}Browse · Remote Rights</title></svelte:head>
 
 <div class="px-4 pt-6 sm:px-8">
 	<h1 class="heading text-2xl">Find a movie</h1>
@@ -117,6 +117,17 @@
 					{/each}
 				</select>
 			</label>
+			<label class="flex items-center gap-2 py-2 text-sm text-paper">
+				<input
+					type="checkbox"
+					name="unseen"
+					value="1"
+					checked={b.unseen}
+					onchange={submit}
+					class="accent-ember-500"
+				/>
+				Not seen only
+			</label>
 			<noscript><button class="btn-ghost">Filter</button></noscript>
 		</form>
 	{/if}
@@ -127,9 +138,19 @@
 		<p class="mt-4 text-sm text-ember-300" role="alert">{form.message}</p>
 	{/if}
 
+	{#if b?.hidden}
+		<p class="mt-4 text-xs text-paper-dim">
+			Hid {b.hidden} movie{b.hidden === 1 ? '' : 's'} you’ve seen on this page.
+		</p>
+	{/if}
+
 	{#if !data.message && !data.results.length}
 		<p class="mt-6 text-paper-dim">
-			{data.q ? `No movies match “${data.q}”.` : 'No movies fit these filters.'}
+			{data.q
+				? `No movies match “${data.q}”.`
+				: b?.hidden
+					? 'You’ve seen everything on this page.'
+					: 'No movies fit these filters.'}
 			<!-- An old link can point past the last page once TMDB's numbers shift. -->
 			{#if b && b.page > 1}<a href={pageHref(1)} class="text-hex-300 underline">
 					Back to page 1
