@@ -1,16 +1,20 @@
 import { eq } from 'drizzle-orm';
 import { db, schema } from './db/index.ts';
 import { ensureMovie, findByImdb } from './tmdb/index.ts';
-import { addToWatchlist, seenIds, watchlistIds } from './watchlist.ts';
+import { addToWatchlist, hasSeen, importSeen, watchlistIds } from './watchlist.ts';
 
 export interface ImportStatus {
 	running: boolean;
+	/** A watchlist export adds to the watchlist; a ratings export fills Watched. */
+	kind: 'watchlist' | 'ratings';
 	/** Movie rows in the file (after skipping non-movies). */
 	total: number;
 	done: number;
 	added: number;
 	/** Already on the watchlist or already seen; left untouched. */
 	already: number;
+	/** Ratings only: newly seen movies that were on the watchlist and left it. */
+	leftWatchlist: number;
 	skipped: number;
 	notFound: number;
 	/** TMDB errors; a re-import retries them. */
@@ -28,17 +32,25 @@ const cachedId = (imdbId: string) =>
 
 /**
  * Adds movies already in the TMDB cache right away, then resolves the rest in the background.
- * Never changes favorite or seen state; seen movies are not re-added.
+ * Watchlist: never changes favorite or seen state; seen movies are not re-added.
+ * Ratings (`ratedAt` given): unseen movies go to Watched on their rating date, off the watchlist.
  */
-export function startImport(userId: string, imdbIds: string[], skipped: number): ImportStatus {
+export function startImport(
+	userId: string,
+	imdbIds: string[],
+	skipped: number,
+	ratedAt: Map<string, Date> | null = null
+): ImportStatus {
 	if (jobs.get(userId)?.running)
 		throw new Error('An import is still running. Wait for it to finish.');
 	const s: ImportStatus = {
 		running: true,
+		kind: ratedAt ? 'ratings' : 'watchlist',
 		total: imdbIds.length,
 		done: 0,
 		added: 0,
 		already: 0,
+		leftWatchlist: 0,
 		skipped,
 		notFound: 0,
 		failed: 0
@@ -46,9 +58,17 @@ export function startImport(userId: string, imdbIds: string[], skipped: number):
 	jobs.set(userId, s);
 
 	const have = watchlistIds(userId);
-	const place = (id: number) => {
+	const place = (id: number, tt: string) => {
 		// Seen is read per movie: the user may mark one seen while a long import is running.
-		if (have.has(id) || seenIds(userId).has(id)) s.already++;
+		const seen = hasSeen(userId, id);
+		if (ratedAt) {
+			if (seen) s.already++;
+			else {
+				// shortcut: no rating date means today; IMDb always fills Date Rated.
+				s.leftWatchlist += importSeen(userId, id, ratedAt.get(tt) ?? new Date());
+				s.added++;
+			}
+		} else if (have.has(id) || seen) s.already++;
 		else {
 			addToWatchlist(userId, [id]);
 			have.add(id);
@@ -61,7 +81,7 @@ export function startImport(userId: string, imdbIds: string[], skipped: number):
 		const id = cachedId(tt);
 		if (id === undefined) unknown.push(tt);
 		else {
-			place(id);
+			place(id, tt);
 			s.done++;
 		}
 	}
@@ -73,7 +93,7 @@ export function startImport(userId: string, imdbIds: string[], skipped: number):
 				if (id === null) s.notFound++;
 				else {
 					await ensureMovie(id);
-					place(id);
+					place(id, tt);
 				}
 			} catch (e) {
 				console.error(`[import] ${tt}:`, e);
@@ -82,7 +102,8 @@ export function startImport(userId: string, imdbIds: string[], skipped: number):
 			s.done++;
 		}
 	};
-	void Promise.all(Array.from({ length: 4 }, worker)).finally(() => (s.running = false));
+	// Checked before the workers start: they empty `unknown` synchronously up to their first await.
 	if (!unknown.length) s.running = false;
+	else void Promise.all(Array.from({ length: 4 }, worker)).finally(() => (s.running = false));
 	return s;
 }

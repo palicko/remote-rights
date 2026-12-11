@@ -18,7 +18,10 @@
 
 <div class="px-4 pt-6 sm:px-8">
 	<a href="/watchlist" class="text-sm text-hex-300">← Watchlist</a>
-	<h1 class="mt-2 heading text-2xl">Watched</h1>
+	<div class="mt-2 flex flex-wrap items-center gap-2">
+		<h1 class="mr-auto heading text-2xl">Watched</h1>
+		<a href="/watchlist/import" class="btn-ghost">Import IMDb ratings</a>
+	</div>
 
 	{#if !data.history.length}
 		<EmptyState

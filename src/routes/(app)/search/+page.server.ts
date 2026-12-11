@@ -1,21 +1,32 @@
+import { filtersFromParams } from '#lib/filters.ts';
 import { movieActions } from '#lib/server/movie-actions.ts';
-import { searchMovies, TmdbError, type SearchHit } from '#lib/server/tmdb/index.ts';
+import { discoverMovies, searchMovies, TmdbError, type SearchHit } from '#lib/server/tmdb/index.ts';
 import { seenIds, watchlistIds } from '#lib/server/watchlist.ts';
+import { browseSortFromParam } from '#lib/tmdb-genres.ts';
 
 export const load = async ({ locals, url }) => {
 	const q = url.searchParams.get('q')?.trim().slice(0, 100) ?? '';
+	// No query: browse TMDB's catalog with the watchlist's filters instead.
+	const filters = filtersFromParams(url.searchParams);
+	const sort = browseSortFromParam(url.searchParams.get('sort'));
 	let results: SearchHit[] = [];
+	let page = 1;
+	let totalPages = 0;
 	let message: string | null = null;
-	if (q) {
-		try {
-			results = await searchMovies(q);
-		} catch (e) {
-			console.error('[search]', e);
-			message =
-				e instanceof TmdbError
-					? 'TMDB didn’t answer properly. Try again in a moment.'
-					: 'Couldn’t reach TMDB. Try again in a moment.';
-		}
+	try {
+		if (q) results = await searchMovies(q);
+		else
+			({ results, page, totalPages } = await discoverMovies(
+				filters,
+				sort,
+				Number(url.searchParams.get('page'))
+			));
+	} catch (e) {
+		console.error('[search]', e);
+		message =
+			e instanceof TmdbError
+				? 'TMDB didn’t answer properly. Try again in a moment.'
+				: 'Couldn’t reach TMDB. Try again in a moment.';
 	}
 	const me = locals.user!.id;
 	const mine = watchlistIds(me);
@@ -23,6 +34,7 @@ export const load = async ({ locals, url }) => {
 	return {
 		q,
 		message,
+		browse: q ? null : { filters, sort, page, totalPages },
 		results: results.map((r) => ({ ...r, inWatchlist: mine.has(r.id), seen: seen.has(r.id) }))
 	};
 };

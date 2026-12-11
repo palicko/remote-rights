@@ -31,8 +31,22 @@ describe('parseImdbExport', () => {
 	it('keeps unique movie and TV movie IDs and counts the rest as skipped', () => {
 		expect(parseImdbExport(csv)).toEqual({
 			ids: ['tt15239678', 'tt0245429', 'tt1234567', 'tt7654321'],
-			skipped: 1
+			skipped: 1,
+			ratedAt: null
 		});
+	});
+
+	it('reads a ratings export with the date each movie was rated', () => {
+		const ratings = [
+			'Const,Your Rating,Date Rated,Title,Original Title,URL,Title Type,IMDb Rating',
+			'tt0068646,10,2021-03-04,The Godfather,The Godfather,https://x,Movie,9.2',
+			'tt0903747,9,2021-03-05,Breaking Bad,Breaking Bad,https://x,TV Series,9.5',
+			'tt0816692,8,,Interstellar,Interstellar,https://x,Movie,8.7'
+		].join('\n');
+		const r = parseImdbExport(ratings);
+		expect(r.ids).toEqual(['tt0068646', 'tt0816692']);
+		expect(r.skipped).toBe(1);
+		expect(r.ratedAt).toEqual(new Map([['tt0068646', new Date('2021-03-04')]]));
 	});
 
 	it('rejects files without a Const column', () => {

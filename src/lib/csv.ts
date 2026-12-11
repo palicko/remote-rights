@@ -30,22 +30,34 @@ export function parseCsv(text: string): string[][] {
 const MOVIE_TYPES = ['movie', 'tvmovie'];
 
 /**
- * IMDb list export → unique movie `tt` IDs. Old exports say "Movie"/"TV Movie", newer ones
- * "movie"/"tvMovie"; series, episodes and the rest are counted as skipped.
+ * IMDb list or ratings export → unique movie `tt` IDs. Old exports say "Movie"/"TV Movie", newer
+ * ones "movie"/"tvMovie"; series, episodes and the rest are counted as skipped.
+ * A ratings export (it has "Your Rating") also returns when each movie was rated; a list gives null.
  */
-export function parseImdbExport(text: string): { ids: string[]; skipped: number } {
+export function parseImdbExport(text: string): {
+	ids: string[];
+	skipped: number;
+	ratedAt: Map<string, Date> | null;
+} {
 	const [header, ...rows] = parseCsv(text);
 	const col = (name: string) => header?.findIndex((h) => h.trim().toLowerCase() === name) ?? -1;
 	const constCol = col('const');
 	const typeCol = col('title type');
+	const dateCol = col('date rated');
 	if (constCol < 0) throw new Error('This doesn’t look like an IMDb export (no “Const” column).');
 	const ids = new Set<string>();
+	const ratedAt = col('your rating') < 0 ? null : new Map<string, Date>();
 	let skipped = 0;
 	for (const r of rows) {
 		const id = r[constCol]?.trim() ?? '';
 		const type = typeCol < 0 ? 'movie' : (r[typeCol] ?? '').toLowerCase().replace(/\s/g, '');
-		if (!/^tt\d+$/.test(id) || !MOVIE_TYPES.includes(type)) skipped++;
-		else ids.add(id);
+		if (!/^tt\d+$/.test(id) || !MOVIE_TYPES.includes(type)) {
+			skipped++;
+			continue;
+		}
+		ids.add(id);
+		const date = new Date(r[dateCol]?.trim() ?? '');
+		if (ratedAt && !Number.isNaN(date.getTime())) ratedAt.set(id, date);
 	}
-	return { ids: [...ids], skipped };
+	return { ids: [...ids], skipped, ratedAt };
 }

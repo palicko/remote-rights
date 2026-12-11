@@ -91,6 +91,27 @@ export function markSeen(userIds: string[], movieId: number, nightId: string | n
 	});
 }
 
+export const hasSeen = (userId: string, movieId: number) =>
+	!!db
+		.select({ id: watched.movieId })
+		.from(watched)
+		.where(and(eq(watched.userId, userId), eq(watched.movieId, movieId)))
+		.get();
+
+/**
+ * History from an outside source (IMDb ratings): keeps an existing watch, unlike markSeen.
+ * Returns 1 when the movie also left the watchlist.
+ */
+export function importSeen(userId: string, movieId: number, watchedAt: Date): number {
+	return db.transaction((tx) => {
+		tx.insert(watched).values({ userId, movieId, watchedAt }).onConflictDoNothing().run();
+		return tx
+			.delete(watchlistItem)
+			.where(and(eq(watchlistItem.userId, userId), eq(watchlistItem.movieId, movieId)))
+			.run().changes;
+	});
+}
+
 export function unmarkSeen(userId: string, movieId: number) {
 	db.delete(watched)
 		.where(and(eq(watched.userId, userId), eq(watched.movieId, movieId)))

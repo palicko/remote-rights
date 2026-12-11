@@ -2,6 +2,8 @@ import { eq } from 'drizzle-orm';
 import { TMDB_TOKEN } from '$app/env/private';
 import { db, schema } from '../db/index.ts';
 import type { Providers } from '../db/schema.ts';
+import { applyFilters, sortMovies, type MovieFilters } from '#lib/filters.ts';
+import { TMDB_GENRES, type BrowseSort } from '#lib/tmdb-genres.ts';
 import fixtures from './fixtures.json' with { type: 'json' };
 
 export type MovieRow = typeof schema.movie.$inferSelect;
@@ -44,40 +46,97 @@ async function api<T>(path: string, params: Record<string, string> = {}): Promis
 
 const yearOf = (date?: string | null) => (date ? Number(date.slice(0, 4)) || null : null);
 
+type TmdbHit = {
+	id: number;
+	title: string;
+	release_date?: string;
+	poster_path: string | null;
+	vote_average?: number;
+	overview?: string;
+};
+const toHit = (r: TmdbHit): SearchHit => ({
+	id: r.id,
+	title: r.title,
+	year: yearOf(r.release_date),
+	posterPath: r.poster_path,
+	rating: r.vote_average ?? null,
+	overview: r.overview ?? ''
+});
+const fixtureHit = (m: MovieInsert): SearchHit => ({
+	id: m.id!,
+	title: m.title,
+	year: m.year ?? null,
+	posterPath: m.posterPath ?? null,
+	rating: m.rating ?? null,
+	overview: m.overview ?? ''
+});
+
 export async function searchMovies(query: string): Promise<SearchHit[]> {
 	const q = query.trim();
 	if (!q) return [];
-	if (FIXTURES) {
+	if (FIXTURES)
 		return (fixtures as MovieInsert[])
 			.filter((m) => m.title.toLowerCase().includes(q.toLowerCase()))
-			.map((m) => ({
-				id: m.id!,
-				title: m.title,
-				year: m.year ?? null,
-				posterPath: m.posterPath ?? null,
-				rating: m.rating ?? null,
-				overview: m.overview ?? ''
-			}));
+			.map(fixtureHit);
+	const data = await api<{ results: TmdbHit[] }>('/search/movie', {
+		query: q,
+		include_adult: 'false'
+	});
+	return data.results.map(toHit);
+}
+
+/** TMDB serves at most 500 pages of any listing. */
+const MAX_PAGES = 500;
+const PAGE_SIZE = 20;
+
+/** One page of TMDB's catalog, filtered and sorted. Feature length (60+ min) with enough votes to matter. */
+export async function discoverMovies(
+	f: MovieFilters,
+	sort: BrowseSort,
+	page: number
+): Promise<{ results: SearchHit[]; page: number; totalPages: number }> {
+	page = Math.min(Math.max(1, Math.floor(page) || 1), MAX_PAGES);
+	if (FIXTURES) {
+		const all = sortMovies(applyFilters(fixtures, f), sort === 'popular' ? 'added' : sort);
+		return {
+			results: all.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(fixtureHit),
+			page,
+			totalPages: Math.ceil(all.length / PAGE_SIZE)
+		};
 	}
-	type R = {
-		results: {
-			id: number;
-			title: string;
-			release_date?: string;
-			poster_path: string | null;
-			vote_average?: number;
-			overview?: string;
-		}[];
+	const today = new Date().toISOString().slice(0, 10);
+	const params: Record<string, string> = {
+		include_adult: 'false',
+		include_video: 'false',
+		page: String(page),
+		sort_by: {
+			popular: 'popularity.desc',
+			rating: 'vote_average.desc',
+			newest: 'primary_release_date.desc',
+			oldest: 'primary_release_date.asc'
+		}[sort],
+		// A 10/10 from three voters would top "Rating"; elsewhere this just drops obscure entries.
+		'vote_count.gte': sort === 'rating' ? '300' : '20',
+		'with_runtime.gte': '60',
+		// No unreleased movies, even when sorting by newest.
+		'primary_release_date.lte':
+			f.maxYear && f.maxYear < Number(today.slice(0, 4)) ? `${f.maxYear}-12-31` : today
 	};
-	const data = await api<R>('/search/movie', { query: q, include_adult: 'false' });
-	return data.results.map((r) => ({
-		id: r.id,
-		title: r.title,
-		year: yearOf(r.release_date),
-		posterPath: r.poster_path,
-		rating: r.vote_average ?? null,
-		overview: r.overview ?? ''
-	}));
+	if (f.minYear) params['primary_release_date.gte'] = `${f.minYear}-01-01`;
+	if (f.maxRuntime) params['with_runtime.lte'] = String(f.maxRuntime);
+	if (f.language) params.with_original_language = f.language;
+	if (f.genre) {
+		const id = TMDB_GENRES[f.genre];
+		// An unknown genre would silently drop the filter; show nothing rather than everything.
+		if (id === undefined) return { results: [], page, totalPages: 0 };
+		params.with_genres = String(id);
+	}
+	const data = await api<{ results: TmdbHit[]; total_pages: number }>('/discover/movie', params);
+	return {
+		results: data.results.map(toHit),
+		page,
+		totalPages: Math.min(data.total_pages, MAX_PAGES)
+	};
 }
 
 interface TmdbProviderList {
